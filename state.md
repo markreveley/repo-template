@@ -1,6 +1,6 @@
 ---
 type: handoff
-updated: 2026-11-24
+updated: 2026-11-28
 ---
 
 # State
@@ -9,7 +9,7 @@ updated: 2026-11-24
 
 ## Now
 
-- The rules are R1 to R31; R12, R13, R14 and R22 are retired. The README's check table is the output of `bin/check_layout.py --list-checks`.
+- The rules are R1 to R33; R12, R13, R14 and R22 are retired. The README's check table is the output of `bin/check_layout.py --list-checks`.
 - Starting files and folder rules live in `template/`; repo-template's own `README.md`, `AGENTS.md`, `state.md`, `next.md` and `md/` are at the root.
 - `bin/check_layout.py` and `bin/client_sync.py` are the tools (Python, standard library only). The tests pass, and `bin/check_layout.py` passes on this repo.
 - The skills that run them, `/check-layout` and `/client-sync`, are in the agent-files plugin; `/start` there runs `/check-layout` on every repo it opens.

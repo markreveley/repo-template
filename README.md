@@ -97,6 +97,10 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 
 - **R29.** The agent commits and pushes straight to `main`, without asking and with no PR, unless the repo's `AGENTS.md` says otherwise.
 
+### Choosing tools
+
+- **R33.** A tool that already exists is preferred to one built here. An agent proposes something bespoke, or proposes keeping it, only where it has shown a concrete, measurable advantage, and it says what was measured.
+
 ## Starting or aligning a client repo
 
 A new repo:
@@ -147,6 +151,7 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 - R20, R30, R32: what the handoff files and `AGENTS.md` say, beyond the dates and session ids the check finds.
 - R8: what an added folder's README says, and its row in `md/README.md`.
 - R10, R15 to R30: governing documents' form, names, status lines, headers, open questions, what the handoff files hold, threads, private names, decisions, scheduled tasks, pushing.
+- R33: which tool was chosen, and what was measured.
 
 ## Layers
 
