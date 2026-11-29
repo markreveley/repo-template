@@ -20,6 +20,7 @@ Rules for any agent (Claude Code, Codex, Gemini and others) and for people. The 
 - Before changing a contract (`SCHEMA.md`, a CLI, a file format), check who reads it: <downstream repos, CI>.
 - Tests: `<command>`. Run them before pushing.
 - Threads are archived to direction with `/archive-thread`, not kept in this repo (repo-template R21).
+- An analysis (findings and recommendations) is written in direction, not in this repo, and names the commit it read here (repo-template R34). Plans, issues, audits and test reports stay here.
 
 ## This repo's own rules
 

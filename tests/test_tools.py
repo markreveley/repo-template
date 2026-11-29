@@ -113,6 +113,20 @@ class ClientRepo(unittest.TestCase):
             self.assertEqual(f.read(), "# Schema\n\nReal content.\n")
         self.assertEqual(self.findings(), (0, []))
 
+    def test_analysis_folder_is_reported_then_removed(self):
+        run(client_sync, "--init", self.root)
+        self.assertFalse(os.path.exists(os.path.join(self.root, "md/analysis")))
+        write(self.root, "md/analysis/README.md", "# analysis/\n")
+        write(self.root, "md/analysis/2026-01-01-x/x.md", "# x\n")
+        self.assertTrue(any("md/analysis/ exists" in f for f in self.findings()[1]))
+        code, out = run(client_sync, "--migrate", self.root)
+        self.assertIn("holds 1 item(s)", out)
+        self.assertTrue(os.path.isdir(os.path.join(self.root, "md/analysis")))
+        shutil.rmtree(os.path.join(self.root, "md/analysis/2026-01-01-x"))
+        run(client_sync, "--migrate", self.root)
+        self.assertFalse(os.path.exists(os.path.join(self.root, "md/analysis")))
+        self.assertEqual(self.findings(), (0, []))
+
     def test_sync_report_and_mark(self):
         run(client_sync, "--init", self.root)
         self.assertEqual(run(client_sync, self.root)[0], 0)

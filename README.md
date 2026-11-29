@@ -16,11 +16,10 @@ state.md            what is true now; /end rewrites it
 next.md             the ordered list of what's next, each step saying whose; nothing else
 LICENSE             MIT
 LOCAL.md            git-ignored notes that stay on one machine (private names, local paths)
-md/                 the repo's documents, in seven folders that always exist (md/README.md)
+md/                 the repo's documents, in six folders that always exist (md/README.md)
   governance/       the documents that govern the repo, when it has any: ARCHITECTURE, POLICY, SCHEMA, PROCEDURE, DOCTRINE
   docs/             how to use and work on what the repo holds; repo-template-sync.md records the last sync
   plans/            what will be done, in what order, and what it waits on
-  analysis/         dated findings and recommendations
   issues/           dated findings against something: a bug, a doc that disagrees with the code
   audits/           dated readings of the repo against what it claims to be
   tested/           one report per run of something only a run can check
@@ -45,7 +44,7 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 
 ### md/
 
-- **R5.** `md/` has seven default folders: `governance/`, `docs/`, `plans/`, `analysis/`, `issues/`, `audits/` and `tested/`. All seven exist, even when empty, so a new document has an obvious place.
+- **R5.** `md/` has six default folders: `governance/`, `docs/`, `plans/`, `issues/`, `audits/` and `tested/`. All six exist, even when empty, so a new document has an obvious place.
 - **R6.** Every folder directly in `md/` contains a `README.md`.
 - **R7.** `md/README.md` and each default folder's README say what that folder holds in this repo, and link to repo-template's rules for it (`template/md/<folder>/README.md`), which say what belongs there, what does not, how files are named, and their form.
 - **R8.** A client repo may add folders to `md/` (`glossary/` is in use elsewhere). An added folder has a README that says what belongs there and how files are named, and a row in `md/README.md`'s table.
@@ -65,17 +64,18 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 
 ### Dates and status
 
-- **R15.** Every document in `plans/`, `analysis/`, `issues/`, `audits/` and `tested/` has its date in its name. The folder's rules give the pattern. Documents in `docs/` and `governance/` do not.
+- **R15.** Every document in `plans/`, `issues/`, `audits/` and `tested/` has its date in its name. The folder's rules give the pattern. Documents in `docs/` and `governance/` do not.
 - **R16.** A plan, and a governing document, open with a status line, `> Status: <word> · YYYY-MM-DD`, updated whenever the document changes.
 - **R17.** The rest of a document's header is set by its folder's rules.
 
 ### Handoff and threads
 
-- **R18.** An analysis holds findings and recommendations, never open questions.
+- **R18.** Retired 2026-11-29: analyses are not kept in the client repo (R34), so the rule for them is in direction's `agents.md`.
 - **R19.** An open question that blocks the next step is an `(operator)` step in `next.md`. Any other open question goes in a plan linked from it.
 - **R20.** The handoff is `state.md` and `next.md`. `/start` reads them; `/end` rewrites them, with what the thread changed and learned. Finished steps and past events are deleted, not kept as history: git has them.
 - **R21.** Threads are not kept in the client repo. `/archive-thread` writes each one to the private [direction](https://github.com/markreveley/direction) repo, in an output folder in the day it started; `/end` calls it, and marks the thread as a dev thread only when its main product was code changes to a repo.
 - **R22.** Retired 2026-11-24: merged into R20.
+- **R34.** No analysis is kept in the client repo, and `md/` has no `analysis/` folder. An analysis is dated findings and recommendations: a comparison of options, a reading of a source against the repo, the result of an experiment, a research report. It is written in the private [direction](https://github.com/markreveley/direction) repo, in the output folder of the thread that produced it, with its material (data, scripts, experiment code), and it names the commit of each repo it read. Direction's `agents.md` sets its form. A plan here links to the analysis there, and `md/README.md` links to the repo's section of direction's root `MANIFEST.md`, which lists them.
 - **R30.** `next.md` holds only the ordered list of next steps, each saying whose it is: `(operator)`, `(agent)` or `(agent, blocked on operator)`. `state.md` holds only what is true now and the environment facts a fresh agent needs. Both start from, and keep the form of, `template/next.md` and `template/state.md`. `next.md` is changed through `/update-next`, which also sets the repo's Next cell in direction's `repo-manifest.md` to its first open step.
 
 ### Private names
@@ -109,7 +109,7 @@ A new repo:
 2. Replace every `<placeholder>` in `README.md`, `AGENTS.md`, `state.md` and `next.md`.
 3. Run `/check-layout`.
 
-An existing repo: run `/client-sync` with `--migrate`, which also strips pinned blocks left from before 2026-11-24 and deletes governing documents left holding only a title. Then run `/check-layout`, move or write what it names, and repoint links (`grep -rn "](old/path"`).
+An existing repo: run `/client-sync` with `--migrate`, which also strips pinned blocks left from before 2026-11-24, deletes governing documents left holding only a title, and removes an `md/analysis/` folder that holds only its README (one that holds analyses is reported, for moving to direction; R34). Then run `/check-layout`, move or write what it names, and repoint links (`grep -rn "](old/path"`).
 
 ## Checking
 
@@ -133,7 +133,8 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 | `next.md` exists at the root; `next-agents.md` and `next-operator.md` are reported for merging | R1, R30 |
 | No other `.md` file sits at the root, except `LOCAL.md`, `LICENSE.md` and `CHANGELOG.md` | R3 |
 | `CLAUDE.md` has a line starting `@AGENTS.md` | R4 |
-| `md/` exists, and so do its seven default folders | R5 |
+| `md/` exists, and so do its six default folders | R5 |
+| `md/` has no `analysis/` folder | R34 |
 | Every folder directly in `md/` has a `README.md` | R6 |
 | `md/README.md` and each default folder's README link to repo-template's rules for that folder | R7 |
 | No `.md` file sits directly in `md/` except `md/README.md` | R9 |
@@ -150,6 +151,7 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 - R4: that `CLAUDE.md` adds nothing beyond the import.
 - R20, R30, R32: what the handoff files and `AGENTS.md` say, beyond the dates and session ids the check finds.
 - R8: what an added folder's README says, and its row in `md/README.md`.
+- R34: that an analysis was written in direction, and that `md/README.md` links to the repo's list there.
 - R10, R15 to R30: governing documents' form, names, status lines, headers, open questions, what the handoff files hold, threads, private names, decisions, scheduled tasks, pushing.
 - R33: which tool was chosen, and what was measured.
 

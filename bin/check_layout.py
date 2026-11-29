@@ -67,6 +67,12 @@ def md_folders(r):
     return [f"missing default folder: md/{d}/" for d in FOLDERS if not os.path.isdir(os.path.join(r, "md", d))]
 
 
+def no_analysis(r):
+    if os.path.isdir(os.path.join(r, "md", client_sync.MOVED_OUT)):
+        return [f"md/{client_sync.MOVED_OUT}/ exists: analyses live in direction; move each one there, then run /client-sync --migrate (R34)"]
+    return []
+
+
 def md_readmes(r):
     md = os.path.join(r, "md")
     if not os.path.isdir(md):
@@ -166,7 +172,8 @@ CHECKS = [
     ("`next.md` exists at the root; `next-agents.md` and `next-operator.md` are reported for merging", "R1, R30", next_file),
     ("No other `.md` file sits at the root, except `LOCAL.md`, `LICENSE.md` and `CHANGELOG.md`", "R3", loose_root),
     ("`CLAUDE.md` has a line starting `@AGENTS.md`", "R4", claude_import),
-    ("`md/` exists, and so do its seven default folders", "R5", md_folders),
+    ("`md/` exists, and so do its six default folders", "R5", md_folders),
+    ("`md/` has no `analysis/` folder", "R34", no_analysis),
     ("Every folder directly in `md/` has a `README.md`", "R6", md_readmes),
     ("`md/README.md` and each default folder's README link to repo-template's rules for that folder", "R7", readme_links),
     ("No `.md` file sits directly in `md/` except `md/README.md`", "R9", loose_md),

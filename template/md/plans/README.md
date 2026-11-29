@@ -7,7 +7,8 @@ bridge from an analysis's recommendations to the steps in `next.md`.
 rests on, and the questions it waits on; the reference material a plan
 needs beside it.
 
-**Does not:** findings (those are the analysis the plan links to), finished
+**Does not:** findings (those are the analysis the plan links to, in
+direction; repo-template R34), finished
 work (delete the steps; git history holds them), the current next step
 (that is `next.md`, which links back to the plan it comes from).
 
@@ -18,7 +19,7 @@ was written. The folder holds anything the plan carries with it.
 plan changes:
 
 ```
-> Status: proposed · YYYY-MM-DD · from [<analysis>](../../analysis/...)
+> Status: proposed · YYYY-MM-DD · from [<analysis>](<its URL in direction>)
 ```
 
 Status words: `proposed`, `accepted`, `in progress`, `done`, `dropped`.

@@ -5,7 +5,8 @@
   client_sync.py --names [repo]     the same, file names only
   client_sync.py --mark [repo]      record repo-template's current commit as synced
   client_sync.py --init [repo]      start a repo: copy template/ in without overwriting, write the sync record
-  client_sync.py --migrate [repo]   --init, plus strip pre-2026-11-24 pinned blocks and drop title-only governing documents
+  client_sync.py --migrate [repo]   --init, plus strip pre-2026-11-24 pinned blocks, drop title-only governing documents,
+                                    and remove an md/analysis/ that holds only its README
 
 Exit codes: 0 nothing to take up (or the action succeeded), 1 changes to take up, 2 error.
 Standard library only; Python 3.9 or later.
@@ -19,7 +20,8 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # repo-template
 TEMPLATE = os.path.join(HERE, "template")
 SYNC_FILE = os.path.join("md", "docs", "repo-template-sync.md")
-DEFAULT_FOLDERS = ["governance", "docs", "plans", "analysis", "issues", "audits", "tested"]
+DEFAULT_FOLDERS = ["governance", "docs", "plans", "issues", "audits", "tested"]
+MOVED_OUT = "analysis"  # analyses live in direction, not in the client repo (R34)
 GOVERNING = ["ARCHITECTURE", "POLICY", "SCHEMA", "PROCEDURE", "DOCTRINE"]
 WATCHED = ["template", "README.md"]  # what a client repo takes up from repo-template
 RULES_URL = "https://github.com/markreveley/repo-template/blob/main/template/md/{}README.md"
@@ -112,7 +114,16 @@ def init(root, say):
 
 
 def migrate(root, say):
-    """Strip pinned blocks, link folder READMEs to their rules, drop governing documents left with only a title."""
+    """Strip pinned blocks, link folder READMEs to their rules, drop governing documents left with only a title,
+    and remove an md/analysis/ that holds only its README."""
+    old = os.path.join(root, "md", MOVED_OUT)
+    if os.path.isdir(old):
+        rest = sorted(f for f in os.listdir(old) if f != "README.md")
+        if rest:
+            say(f"md/{MOVED_OUT}/ holds {len(rest)} item(s): move each analysis to direction, then run this again (R34)")
+        else:
+            shutil.rmtree(old)
+            say(f"removed md/{MOVED_OUT}/ (held only its README; analyses live in direction, R34)")
     for folder in [""] + DEFAULT_FOLDERS:
         p = os.path.join(root, "md", folder, "README.md")
         if not os.path.isfile(p):

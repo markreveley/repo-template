@@ -1,6 +1,6 @@
 # md/
 
-The repo's documents about itself and its work. The seven folders below
+The repo's documents about itself and its work. The six folders below
 exist in every repo, each with its README, whether or not anything is in it
 yet (repo-template README, R5 and R6).
 
@@ -9,22 +9,26 @@ yet (repo-template README, R5 and R6).
 | [`governance/`](governance/README.md) | the documents that govern the repo | the five fixed names |
 | [`docs/`](docs/README.md) | how to use and work on what the repo holds | `<topic>.md` |
 | [`plans/`](plans/README.md) | what will be done, in order, and what it waits on | `YYYY-MM-DD-<slug>/<slug>.md` |
-| [`analysis/`](analysis/README.md) | dated findings and recommendations | `YYYY-MM-DD-<slug>/<slug>.md` |
 | [`issues/`](issues/README.md) | dated findings against something | `YYYY-MM-DD-<slug>.md` |
 | [`audits/`](audits/README.md) | a dated reading of the repo against what it claims to be | `YYYY-MM-DD-<slug>.md` |
 | [`tested/`](tested/README.md) | one report per run of something only a run can check | `YYYY-MM-DD-HHMM-<kind>.md` |
 
 These files in repo-template's `template/md/` say what belongs in each
 folder and what does not. In a repo, each folder's README says what is in it
-there and links to the matching file here (R7). A repo may add a folder
+there and links to the matching file here (R7). The repo's analyses
+are listed in its section of [direction's root manifest](https://github.com/markreveley/direction/blob/main/MANIFEST.md),
+and the repo's `md/README.md` links to that section (R34). A repo may add a folder
 (`glossary/` exists elsewhere) if it gives it a README that says what belongs
 there and how files are named, and a row in its `md/README.md` table (R8).
 
 Where a document goes when it could go in two places:
 
-- It says what to do next: a plan. It says what was found: an analysis. A
-  document that does both is an analysis whose recommendations become a
-  plan's steps, linked both ways.
+- It says what to do next: a plan. It says what was found (a comparison, a
+  reading of a source, the result of an experiment, a research report): an
+  analysis, which is not kept in the repo. It is written in direction, and
+  the plan links to it there (repo-template R34). A document that does both
+  is an analysis in direction whose recommendations become a plan's steps
+  here, linked both ways.
 - It records a problem in something: an issue. Something was learned from
   fixing it: `docs/`.
 - It is a rule, a format, a method, a design or a principle that the repo
