@@ -10,9 +10,10 @@ the status line says so and names what gates the build.
 
 **Belongs here:** the parts and their responsibilities; the data and
 control flow between them; the interfaces at the boundaries; the invariants
-the design keeps; each design decision with the alternatives considered and
-why they lost; the milestones, if the architecture is being built in
-stages.
+the design keeps; each decision about how the work is built, with the
+alternatives considered and why they lost, including the method, the
+toolchain and the libraries it depends on; the milestones, if the
+architecture is being built in stages.
 
 **Does not:** how to use the thing (`../docs/`), the file formats
 (`SCHEMA.md`), the rules of conduct (`POLICY.md`), the order of work
@@ -33,9 +34,19 @@ stages.
 ## 4. Boundaries and invariants
 ## 5. Decisions
 ### D1. <decision>
+*<proposed | accepted | built | superseded by Dn> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none>*
+
 <the choice, the alternatives, why>
 ```
 
 Sections and decisions are numbered so other documents cite them
-(`ARCHITECTURE §4`, `ARCHITECTURE D3`). A plan's decision, once accepted
-and built, moves here under the next number.
+(`ARCHITECTURE §4`, `ARCHITECTURE D3`).
+
+- A plan's decision moves here under the next number as soon as the
+  operator accepts it, built or not, and the plan links to it.
+- The line under a decision's heading gives its status, the date of that
+  status, and the analysis and thread it came from, both in direction. It
+  changes when the status does.
+- A decision that no longer holds is marked `superseded by Dn` and kept,
+  so a number is never reused. Read in order, the decisions are a dated
+  record of how the design was settled.

@@ -87,7 +87,9 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 
 - **R25.** Plans and `ARCHITECTURE.md` number their decisions from `D1`.
 - **R26.** A bare decision number (`D1`) is used only inside its own document. Elsewhere it is `ARCHITECTURE D1` or `<plan-slug> D1`.
-- **R27.** A plan's decision, once accepted and built as design, moves to `ARCHITECTURE.md` under that file's next number, and the plan links to it.
+- **R27.** A plan's decision moves to `ARCHITECTURE.md` under that file's next number as soon as the operator accepts it, built or not, and the plan links to it. A decision the operator has not accepted stays in its plan.
+- **R35.** Each decision in `ARCHITECTURE.md` opens with one line giving its status, the date of that status and where it came from: `*<proposed | accepted | built | superseded by Dn> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none>*`. The analysis and the thread are in direction. A decision that no longer holds is marked superseded and kept, so its number is never reused.
+- **R36.** `ARCHITECTURE.md` keeps every decision about how the repo's work is built, including the method, the toolchain and the libraries it depends on, because no other governing document keeps decisions.
 
 ### Scheduled tasks
 
@@ -152,7 +154,7 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 - R20, R30, R32: what the handoff files and `AGENTS.md` say, beyond the dates and session ids the check finds.
 - R8: what an added folder's README says, and its row in `md/README.md`.
 - R34: that an analysis was written in direction, and that `md/README.md` links to the repo's list there.
-- R10, R15 to R30: governing documents' form, names, status lines, headers, open questions, what the handoff files hold, threads, private names, decisions, scheduled tasks, pushing.
+- R10, R15 to R30, R35, R36: governing documents' form, names, status lines, headers, open questions, what the handoff files hold, threads, private names, decisions and their status lines, scheduled tasks, pushing.
 - R33: which tool was chosen, and what was measured.
 
 ## Layers
