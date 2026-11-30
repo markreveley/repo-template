@@ -52,7 +52,7 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 
 ### Governing documents
 
-- **R10.** A governing document is one of `ARCHITECTURE.md`, `POLICY.md`, `SCHEMA.md`, `PROCEDURE.md` and `DOCTRINE.md`, in `md/governance/`. Each is optional: the repo creates one the first time it has something to put in it, in the form of repo-template's `template/md/governance/<NAME>.md`.
+- **R10.** A governing document is one of `ARCHITECTURE.md`, `POLICY.md`, `SCHEMA.md`, `PROCEDURE.md` and `DOCTRINE.md`, in `md/governance/`. Each is optional, except as R37 says: the repo creates one the first time it has something to put in it, in the form of repo-template's `template/md/governance/<NAME>.md`.
 - **R11.** `md/governance/` holds nothing else except its `README.md`.
 - **R12.** Retired 2026-11-24: governing documents are optional (R10), so an unused one is not kept.
 
@@ -90,6 +90,7 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 - **R27.** A plan's decision moves to `ARCHITECTURE.md` under that file's next number as soon as the operator accepts it, built or not, and the plan links to it. A decision the operator has not accepted stays in its plan.
 - **R35.** Each decision in `ARCHITECTURE.md` opens with one line giving its status, the date of that status and where it came from: `*<proposed | accepted | built | superseded by Dn> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none>*`. The analysis and the thread are in direction. A decision that no longer holds is marked superseded and kept, so its number is never reused.
 - **R36.** `ARCHITECTURE.md` keeps every decision about how the repo's work is built, including the method, the toolchain and the libraries it depends on, because no other governing document keeps decisions.
+- **R37.** A repo that builds code keeps `ARCHITECTURE.md`, with its sections 1 to 4 written: what the thing is, its parts, its flow, and its boundaries and invariants. A repo builds code when its root, or a folder directly in it, holds a build file: `mix.exs`, `package.json`, `pyproject.toml`, `setup.py`, `Cargo.toml`, `go.mod`, a Lake file, `Gemfile`, `pom.xml`, `build.gradle` or `CMakeLists.txt`. Every such repo has parts to describe, so an agent opening any of them finds the same five sections in the same place. The sections are short and link to the repo's longer documents rather than repeat them, so the two do not drift apart.
 
 ### Scheduled tasks
 
@@ -141,6 +142,8 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 | `md/README.md` and each default folder's README link to repo-template's rules for that folder | R7 |
 | No `.md` file sits directly in `md/` except `md/README.md` | R9 |
 | `md/governance/` holds only `README.md` and the five governing documents | R11 |
+| A repo with a build file at its root or in a folder directly in it (`mix.exs`, `package.json`, `pyproject.toml` and the like) has `md/governance/ARCHITECTURE.md` | R37 |
+| `ARCHITECTURE.md` has sections `## 1.` to `## 5.` in order; in a repo with a build file, sections 1 to 4 hold text; each decision opens with its status line | R10, R35, R37 |
 | No pinned template block from before 2026-11-24 is left in `md/` | R7 |
 | No date or session id in `state.md`, `next.md` or `AGENTS.md`, except in a path or on a line marked `<!-- dated -->` | R20, R30, R32 |
 | `md/docs/repo-template-sync.md` has a `synced:` commit | R31 |
@@ -154,7 +157,8 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 - R20, R30, R32: what the handoff files and `AGENTS.md` say, beyond the dates and session ids the check finds.
 - R8: what an added folder's README says, and its row in `md/README.md`.
 - R34: that an analysis was written in direction, and that `md/README.md` links to the repo's list there.
-- R10, R15 to R30, R35, R36: governing documents' form, names, status lines, headers, open questions, what the handoff files hold, threads, private names, decisions and their status lines, scheduled tasks, pushing.
+- R10, R15 to R30, R36: the form of governing documents other than `ARCHITECTURE.md`, names, status lines, headers, open questions, what the handoff files hold, threads, private names, which decisions belong in `ARCHITECTURE.md`, scheduled tasks, pushing.
+- R37: whether `ARCHITECTURE.md`'s sections are short and true to the code.
 - R33: which tool was chosen, and what was measured.
 
 ## Layers

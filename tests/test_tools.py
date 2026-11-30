@@ -142,6 +142,33 @@ class ClientRepo(unittest.TestCase):
         self.assertEqual(run(client_sync, "--mark", self.root)[0], 0)
         self.assertEqual(client_sync.synced_commit(self.root), client_sync.head())
 
+    ARCH = ("# x: architecture\n\n> Status: built · 2026-01-01 · describes what is built\n\n"
+            "## 1. Thesis\n\nA thing.\n\n## 2. Parts\n\nTwo parts.\n\n## 3. Flow\n\nIn, then out.\n\n"
+            "## 4. Boundaries and invariants\n\nOne rule.\n\n## 5. Decisions\n\n### D1. A choice\n\n"
+            "*accepted · 2026-01-01 · analysis: none · thread: none*\n\nThe choice, the alternatives, why.\n")
+
+    def test_code_repo_needs_architecture(self):
+        run(client_sync, "--init", self.root)
+        write(self.root, "core/mix.exs", "")
+        self.assertTrue(any("core/mix.exs" in f and "R37" in f for f in self.findings()[1]))
+        write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH)
+        self.assertEqual(self.findings(), (0, []))
+
+    def test_architecture_form(self):
+        run(client_sync, "--init", self.root)
+        write(self.root, "mix.exs", "")
+        write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("Two parts.\n", ""))
+        self.assertTrue(any("section 2 is empty" in f for f in self.findings()[1]))
+        write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("*accepted · 2026-01-01 · analysis: none · thread: none*\n\n", ""))
+        self.assertTrue(any("D1 does not open with its status line" in f for f in self.findings()[1]))
+        write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("## 3. Flow", "## Flow"))
+        self.assertTrue(any("not '## 1.' to '## 5.'" in f for f in self.findings()[1]))
+
+    def test_docs_only_repo_may_leave_sections_empty(self):
+        run(client_sync, "--init", self.root)
+        write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("Two parts.\n", ""))
+        self.assertEqual(self.findings(), (0, []))
+
 
 class ThisRepo(unittest.TestCase):
     def test_repo_template_passes(self):

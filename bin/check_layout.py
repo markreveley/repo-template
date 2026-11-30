@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """check_layout.py [repo] | --list-checks: report where a client repo departs from repo-template (README, "What the check enforces").
 
-Reads file and folder names, CLAUDE.md's import, the folder READMEs' links, the sync record, and the dates and session ids in
-state.md, next.md and AGENTS.md; nothing else.
+Reads file and folder names, CLAUDE.md's import, the folder READMEs' links, the sync record, the dates and session ids in
+state.md, next.md and AGENTS.md, and the section headings and decision lines of ARCHITECTURE.md; nothing else.
 Exit 0 prints "layout ok"; exit 1 means at least one finding; exit 2 means the directory does not exist.
 Standard library only; Python 3.9 or later.
 """
@@ -146,6 +146,56 @@ def dated_lines(r):
     return out
 
 
+BUILD_FILES = ("mix.exs", "package.json", "pyproject.toml", "setup.py", "Cargo.toml", "go.mod", "lakefile.lean", "lakefile.toml",
+               "Gemfile", "pom.xml", "build.gradle", "build.gradle.kts", "CMakeLists.txt")
+NOT_SOURCE = {"md", "deps", "_build", "node_modules", "vendor", "target", "template"}
+ARCHITECTURE = os.path.join("md", "governance", "ARCHITECTURE.md")
+SECTION = re.compile(r"^## (\d)\.\s", re.M)
+DECISION = re.compile(r"^### (D\d+)\.")
+STATUS_LINE = re.compile(r"^\*(proposed|accepted|built|superseded by D\d+) · \d{4}-\d{2}-\d{2} · analysis: .+ · thread: .+\*$")
+
+
+def build_files(r):
+    found = [f for f in BUILD_FILES if os.path.isfile(os.path.join(r, f))]
+    for d in sorted(os.listdir(r)):
+        if d.startswith(".") or d in NOT_SOURCE or not os.path.isdir(os.path.join(r, d)):
+            continue
+        found += [f"{d}/{f}" for f in BUILD_FILES if os.path.isfile(os.path.join(r, d, f))]
+    return found
+
+
+def architecture_present(r):
+    found = build_files(r)
+    if found and not os.path.isfile(os.path.join(r, ARCHITECTURE)):
+        return [f"no {ARCHITECTURE}, and the repo builds code ({found[0]}): write it from template/md/governance/ARCHITECTURE.md (R37)"]
+    return []
+
+
+def architecture_form(r):
+    text = read(os.path.join(r, ARCHITECTURE))
+    if not text:
+        return []
+    out = []
+    numbers = [int(n) for n in SECTION.findall(text)]
+    if numbers[:5] != [1, 2, 3, 4, 5]:
+        out.append(f"{ARCHITECTURE}: its sections are not '## 1.' to '## 5.' in order (R10)")
+    elif build_files(r):
+        parts = SECTION.split(text)
+        for n, body in zip(parts[1::2], parts[2::2]):
+            if int(n) <= 4 and not [l for l in body.splitlines()[1:] if l.strip() and not l.startswith("#")]:
+                out.append(f"{ARCHITECTURE}: section {n} is empty, and the repo builds code (R37)")
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        m = DECISION.match(line)
+        if not m:
+            continue
+        nxt = next((l.strip() for l in lines[i + 1:] if l.strip()), "")
+        if not STATUS_LINE.match(nxt):
+            out.append(f"{ARCHITECTURE}: {m.group(1)} does not open with its status line, "
+                       f"'*<status> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none>*' (R35)")
+    return out
+
+
 def sync_record(r):
     if not client_sync.synced_commit(r):
         return [f"no sync record: {client_sync.SYNC_FILE} with a 'synced: <commit>' line (run /client-sync --init; R31)"]
@@ -178,6 +228,8 @@ CHECKS = [
     ("`md/README.md` and each default folder's README link to repo-template's rules for that folder", "R7", readme_links),
     ("No `.md` file sits directly in `md/` except `md/README.md`", "R9", loose_md),
     ("`md/governance/` holds only `README.md` and the five governing documents", "R11", governance_only),
+    ("A repo with a build file at its root or in a folder directly in it (`mix.exs`, `package.json`, `pyproject.toml` and the like) has `md/governance/ARCHITECTURE.md`", "R37", architecture_present),
+    ("`ARCHITECTURE.md` has sections `## 1.` to `## 5.` in order; in a repo with a build file, sections 1 to 4 hold text; each decision opens with its status line", "R10, R35, R37", architecture_form),
     ("No pinned template block from before 2026-11-24 is left in `md/`", "R7", leftover_pins),
     ("No date or session id in `state.md`, `next.md` or `AGENTS.md`, except in a path or on a line marked `<!-- dated -->`", "R20, R30, R32", dated_lines),
     ("`md/docs/repo-template-sync.md` has a `synced:` commit", "R31", sync_record),

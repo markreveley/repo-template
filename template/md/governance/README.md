@@ -1,8 +1,10 @@
 # governance/
 
-The documents that govern the repo. Each of the five is optional: a repo
-creates one the first time it has something to put in it, starting from
-the form in repo-template's copy of that file (repo-template README, R10).
+The documents that govern the repo. Each of the five is optional, except
+`ARCHITECTURE.md` in a repo that builds code (repo-template README, R37): a
+repo creates one the first time it has something to put in it, starting
+from the form in repo-template's copy of that file (repo-template README,
+R10).
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - [`POLICY.md`](POLICY.md)

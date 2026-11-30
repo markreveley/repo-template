@@ -8,6 +8,10 @@ the status line says so and names what gates the build.
 
 **Changed by:** a design decision.
 
+**Required:** in a repo that builds code, with sections 1 to 4 written
+(repo-template R37). Keep them short and link to the repo's longer
+documents for detail, so the two do not drift apart.
+
 **Belongs here:** the parts and their responsibilities; the data and
 control flow between them; the interfaces at the boundaries; the invariants
 the design keeps; each decision about how the work is built, with the
