@@ -11,5 +11,6 @@ updated: 2026-11-30
    - Old `next-agents.md` and `next-operator.md`: ableton-claude, agent-context-files-local, investigations, mark-reveley-site.
    - investigations also keeps its working material at the root, in `in-progress/<topic>/`: move it into the `md/` folders it belongs in (plans, docs), move its analyses to direction (R34), and repoint links. Its `posted/` and `templates/` are content, and stay.
    - State inside `next.md`: dotfiles, bookmarks, orchestrator, thread-based-dag, voice-agent-prototype.
-   - `state.md` and `next.md` in place, no sync record: direction.
+   - `state.md` and `next.md` in place, no sync record: direction (after step 2).
    - No handoff yet: artifact-todo, bias-buster, channels, eval-workshop, how-does-it-work, interpretability, manifold, manifold-mark, socrates.
+2. **(agent, blocked on operator)** Fix the four items in [md/issues/2026-11-30-rules-unclear-for-direction.md](md/issues/2026-11-30-rules-unclear-for-direction.md) once the operator rules on them: what goes in `AGENTS.md` and what in `POLICY.md`, how far the check enforces no history in `AGENTS.md`, R21 and R34 read inside direction, and Markdown data at the root. Then migrate direction (step 1).
