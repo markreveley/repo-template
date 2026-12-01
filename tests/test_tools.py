@@ -78,6 +78,19 @@ class ClientRepo(unittest.TestCase):
         self.assertEqual(len([f for f in found if "old handoff files" in f]), 1)
         self.assertFalse(any(f.startswith("loose document") for f in found))
 
+    def test_root_document_listed_as_exception(self):
+        run(client_sync, "--init", self.root)
+        write(self.root, "MANIFEST.md", "x")
+        write(self.root, "notes.md", "x")
+        _, found = self.findings()
+        self.assertTrue(any("MANIFEST.md" in f for f in found))
+        agents = os.path.join(self.root, "AGENTS.md")
+        with open(agents, "a") as f:
+            f.write("\n## Exceptions to repo-template\n\n- R3: `MANIFEST.md` sits at the root, because other repos link to it there.\n")
+        _, found = self.findings()
+        self.assertFalse(any("MANIFEST.md" in f for f in found))
+        self.assertTrue(any("notes.md" in f for f in found))
+
     def test_leftover_beside_next(self):
         run(client_sync, "--init", self.root)
         write(self.root, "next-agents.md", "x")

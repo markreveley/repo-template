@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check_layout.py [repo] | --list-checks: report where a client repo departs from repo-template (README, "What the check enforces").
 
-Reads file and folder names, CLAUDE.md's import, the folder READMEs' links, the sync record, the dates and session ids in
+Reads file and folder names, CLAUDE.md's import, the R3 exceptions listed in AGENTS.md, the folder READMEs' links, the sync record, the dates and session ids in
 state.md, next.md and AGENTS.md, and the section headings and decision lines of ARCHITECTURE.md; nothing else.
 Exit 0 prints "layout ok"; exit 1 means at least one finding; exit 2 means the directory does not exist.
 Standard library only; Python 3.9 or later.
@@ -48,10 +48,23 @@ def next_file(r):
     return ["missing at root: next.md"]
 
 
+EXCEPTIONS = re.compile(r"^## Exceptions to repo-template\s*$(.*?)(?=^## |\Z)", re.M | re.S)
+
+
+def exceptions(r, rule):
+    """The names in backticks on the bullets of AGENTS.md's exceptions section that open with the given rule (R38)."""
+    names = set()
+    for line in "\n".join(m.group(1) for m in EXCEPTIONS.finditer(read(os.path.join(r, "AGENTS.md")))).split("\n"):
+        if re.match(rf"^- \*{{0,2}}{rule}\b", line):
+            names.update(re.findall(r"`([^`/]+)`", line))
+    return names
+
+
 def loose_root(r):
-    return [f"loose document at root: {f} (a governing document goes in md/governance/, anything else under md/)"
-            for f in sorted(os.listdir(r)) if f.endswith(".md") and f not in ROOT_ALLOWED | {"next-agents.md", "next-operator.md"}
-            and os.path.isfile(os.path.join(r, f))]
+    allowed = ROOT_ALLOWED | {"next-agents.md", "next-operator.md"} | exceptions(r, "R3")
+    return [f"loose document at root: {f} (a governing document goes in md/governance/, anything else under md/; "
+            f"or list it in AGENTS.md as an exception to R3, R38)"
+            for f in sorted(os.listdir(r)) if f.endswith(".md") and f not in allowed and os.path.isfile(os.path.join(r, f))]
 
 
 def claude_import(r):
@@ -220,7 +233,7 @@ CHECKS = [
     ("`README.md`, `AGENTS.md` and `CLAUDE.md` exist at the root", "R1", root_files),
     ("`state.md` exists at the root; a repo still keeping State in `AGENTS.md` or `next.md` is told to move it", "R1, R30", state_file),
     ("`next.md` exists at the root; `next-agents.md` and `next-operator.md` are reported for merging", "R1, R30", next_file),
-    ("No other `.md` file sits at the root, except `LOCAL.md`, `LICENSE.md` and `CHANGELOG.md`", "R3", loose_root),
+    ("No other `.md` file sits at the root, except `LOCAL.md`, `LICENSE.md`, `CHANGELOG.md` and those `AGENTS.md` lists as exceptions to R3", "R3, R38", loose_root),
     ("`CLAUDE.md` has a line starting `@AGENTS.md`", "R4", claude_import),
     ("`md/` exists, and so do its six default folders", "R5", md_folders),
     ("`md/` has no `analysis/` folder", "R34", no_analysis),

@@ -25,3 +25,7 @@ Rules for any agent (Claude Code, Codex, Gemini and others) and for people. The 
 ## This repo's own rules
 
 - <rule, with its reason>
+
+## Exceptions to repo-template
+
+None. A departure from one of repo-template's rules is listed here, one bullet each, opening with the rule (`- R3: ...`), then what the repo does instead and why (repo-template R38).

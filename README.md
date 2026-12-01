@@ -39,7 +39,7 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 - **R1.** `README.md`, `AGENTS.md`, `CLAUDE.md`, `state.md` and `next.md` exist at the root.
 - **R2.** `LICENSE` (or `LICENSE.md`), `CHANGELOG.md` and `LOCAL.md` may also sit at the root. `LOCAL.md` is git-ignored.
 - **R3.** No other document sits at the root. A governing document goes in `md/governance/`; any other document goes under `md/`.
-- **R4.** `CLAUDE.md` imports `AGENTS.md` and adds nothing. Rules live in `AGENTS.md`, so every agent and every person reads one file.
+- **R4.** `CLAUDE.md` imports `AGENTS.md` and adds nothing. `AGENTS.md` holds how to work in the repo: what to read first, where things are, committing and testing, and the repo's own working rules. Numbered rules about what the repo holds go in `POLICY.md`, formats in `SCHEMA.md` and methods in `PROCEDURE.md` (R10); `AGENTS.md` points to them. Every agent and every person reads one short file first, and the rest only when their work needs it.
 - **R32.** `AGENTS.md` holds only the rules in force, each with its reason where it isn't obvious. It keeps no state (`state.md` has that), no next steps (`next.md`) and no history: no dates, no "decided by" lines, no retired rules. When and why a rule changed is in git: the commit that changed it says why and links the thread.
 
 ### md/
@@ -73,9 +73,9 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 - **R18.** Retired 2026-11-29: analyses are not kept in the client repo (R34), so the rule for them is in direction's `agents.md`.
 - **R19.** An open question that blocks the next step is an `(operator)` step in `next.md`. Any other open question goes in a plan linked from it.
 - **R20.** The handoff is `state.md` and `next.md`. `/start` reads them; `/end` rewrites them, with what the thread changed and learned. Finished steps and past events are deleted, not kept as history: git has them.
-- **R21.** Threads are not kept in the client repo. `/archive-thread` writes each one to the private [direction](https://github.com/markreveley/direction) repo, in an output folder in the day it started; `/end` calls it, and marks the thread as a dev thread when any code was written in it: any change to source that a repo builds, runs or tests, however small a part of the thread it was.
+- **R21.** Threads are kept in the private [direction](https://github.com/markreveley/direction) repo, and not in any other client repo. `/archive-thread` writes each one to direction, in an output folder in the day it started; `/end` calls it, and marks the thread as a dev thread when any code was written in it: any change to source that a repo builds, runs or tests, however small a part of the thread it was.
 - **R22.** Retired 2026-11-24: merged into R20.
-- **R34.** No analysis is kept in the client repo, and `md/` has no `analysis/` folder. An analysis is dated findings and recommendations: a comparison of options, a reading of a source against the repo, the result of an experiment, a research report. It is written in the private [direction](https://github.com/markreveley/direction) repo, in the output folder of the thread that produced it, with its material (data, scripts, experiment code), and it names the commit of each repo it read. Direction's `agents.md` sets its form. A plan here links to the analysis there, and `md/README.md` links to the repo's section of direction's root `MANIFEST.md`, which lists them.
+- **R34.** No analysis is kept in any client repo other than direction, and `md/` has no `analysis/` folder. An analysis is dated findings and recommendations: a comparison of options, a reading of a source against the repo, the result of an experiment, a research report. It is written in the private [direction](https://github.com/markreveley/direction) repo, in the output folder of the thread that produced it, with its material (data, scripts, experiment code), and it names the commit of each repo it read. Direction's `agents.md` sets its form. A plan here links to the analysis there, and `md/README.md` links to the repo's section of direction's root `MANIFEST.md`, which lists them.
 - **R30.** `next.md` holds only the ordered list of next steps, each saying whose it is: `(operator)`, `(agent)` or `(agent, blocked on operator)`. `state.md` holds only what is true now and the environment facts a fresh agent needs. Both start from, and keep the form of, `template/next.md` and `template/state.md`. `next.md` is changed through `/update-next`, which also sets the repo's Next cell in direction's `repo-manifest.md` to its first open step.
 
 ### Private names
@@ -91,6 +91,7 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 - **R35.** Each decision in `ARCHITECTURE.md` opens with one line giving its status, the date of that status and where it came from: `*<proposed | accepted | built | superseded by Dn> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none>*`. The analysis and the thread are in direction. A decision that no longer holds is marked superseded and kept, so its number is never reused.
 - **R36.** `ARCHITECTURE.md` keeps every decision about how the repo's work is built, including the method, the toolchain and the libraries it depends on, because no other governing document keeps decisions.
 - **R37.** A repo that builds code keeps `ARCHITECTURE.md`, with its sections 1 to 4 written: what the thing is, its parts, its flow, and its boundaries and invariants. A repo builds code when its root, or a folder directly in it, holds a build file: `mix.exs`, `package.json`, `pyproject.toml`, `setup.py`, `Cargo.toml`, `go.mod`, a Lake file, `Gemfile`, `pom.xml`, `build.gradle` or `CMakeLists.txt`. Every such repo has parts to describe, so an agent opening any of them finds the same five sections in the same place. The sections are short and link to the repo's longer documents rather than repeat them, so the two do not drift apart.
+- **R38.** A repo may depart from a rule only by listing the departure in `AGENTS.md`, under `## Exceptions to repo-template`: one bullet each, opening with the rule (`- R3: ...`), then what the repo does instead and why. The check reads the names in backticks on the R3 bullets as documents allowed at the root; it does not check any other exception. A departure not listed there is a finding to fix.
 
 ### Scheduled tasks
 
@@ -134,7 +135,7 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 | `README.md`, `AGENTS.md` and `CLAUDE.md` exist at the root | R1 |
 | `state.md` exists at the root; a repo still keeping State in `AGENTS.md` or `next.md` is told to move it | R1, R30 |
 | `next.md` exists at the root; `next-agents.md` and `next-operator.md` are reported for merging | R1, R30 |
-| No other `.md` file sits at the root, except `LOCAL.md`, `LICENSE.md` and `CHANGELOG.md` | R3 |
+| No other `.md` file sits at the root, except `LOCAL.md`, `LICENSE.md`, `CHANGELOG.md` and those `AGENTS.md` lists as exceptions to R3 | R3, R38 |
 | `CLAUDE.md` has a line starting `@AGENTS.md` | R4 |
 | `md/` exists, and so do its six default folders | R5 |
 | `md/` has no `analysis/` folder | R34 |
