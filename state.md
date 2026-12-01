@@ -13,7 +13,7 @@ updated: 2026-11-30
 - Starting files and folder rules live in `template/`; repo-template's own `README.md`, `AGENTS.md`, `state.md`, `next.md` and `md/` are at the root.
 - `bin/check_layout.py` and `bin/client_sync.py` are the tools (Python, standard library only). The tests pass, and `bin/check_layout.py` passes on this repo.
 - The skills that run them, `/check-layout` and `/client-sync`, are in the agent-files plugin; `/start` there runs `/check-layout` on every repo it opens.
-- Three client repos have a sync record (`md/docs/repo-template-sync.md`) and pass `/check-layout`: agent-files, artifact-dag and stratta. Each records a commit before R21's present wording, so `/client-sync` in each shows that change to take up.
+- Three client repos have a sync record (`md/docs/repo-template-sync.md`) and pass `/check-layout`: agent-files, artifact-dag and stratta. agent-files and stratta are synced to the current rules. artifact-dag's record is one change behind, R21's wording, until its [PR 48](https://github.com/markreveley/artifact-dag/pull/48) is merged; until then `/check-layout` there reports that repo-template changed.
 - direction has `state.md` and `next.md` and no sync record. The other active client repos are on older forms until checked: pinned blocks, all five governing documents, State in `AGENTS.md` or `next.md` (or the old `next-agents.md` and `next-operator.md`), and no sync record; `/check-layout` reports all of these.
 - git: everything committed and pushed to `main`.
 
