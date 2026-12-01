@@ -158,7 +158,7 @@ class ClientRepo(unittest.TestCase):
     ARCH = ("# x: architecture\n\n> Status: built · 2026-01-01 · describes what is built\n\n"
             "## 1. Thesis\n\nA thing.\n\n## 2. Parts\n\nTwo parts.\n\n## 3. Flow\n\nIn, then out.\n\n"
             "## 4. Boundaries and invariants\n\nOne rule.\n\n## 5. Decisions\n\n### D1. A choice\n\n"
-            "*accepted · 2026-01-01 · analysis: none · thread: none*\n\nThe choice, the alternatives, why.\n")
+            "*accepted · 2026-01-01 · analysis: none · thread: none · claims: none*\n\nThe choice, the alternatives, why.\n")
 
     def test_code_repo_needs_architecture(self):
         run(client_sync, "--init", self.root)
@@ -172,7 +172,7 @@ class ClientRepo(unittest.TestCase):
         write(self.root, "mix.exs", "")
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("Two parts.\n", ""))
         self.assertTrue(any("section 2 is empty" in f for f in self.findings()[1]))
-        write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("*accepted · 2026-01-01 · analysis: none · thread: none*\n\n", ""))
+        write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("*accepted · 2026-01-01 · analysis: none · thread: none · claims: none*\n\n", ""))
         self.assertTrue(any("D1 does not open with its status line" in f for f in self.findings()[1]))
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("## 3. Flow", "## Flow"))
         self.assertTrue(any("not '## 1.' to '## 5.'" in f for f in self.findings()[1]))

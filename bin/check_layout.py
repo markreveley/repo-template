@@ -165,7 +165,7 @@ NOT_SOURCE = {"md", "deps", "_build", "node_modules", "vendor", "target", "templ
 ARCHITECTURE = os.path.join("md", "governance", "ARCHITECTURE.md")
 SECTION = re.compile(r"^## (\d)\.\s", re.M)
 DECISION = re.compile(r"^### (D\d+)\.")
-STATUS_LINE = re.compile(r"^\*(proposed|accepted|built|superseded by D\d+) · \d{4}-\d{2}-\d{2} · analysis: .+ · thread: .+\*$")
+STATUS_LINE = re.compile(r"^\*(proposed|accepted|built|superseded by D\d+) · \d{4}-\d{2}-\d{2} · analysis: .+ · thread: .+ · claims: .+\*$")
 
 
 def build_files(r):
@@ -205,7 +205,7 @@ def architecture_form(r):
         nxt = next((l.strip() for l in lines[i + 1:] if l.strip()), "")
         if not STATUS_LINE.match(nxt):
             out.append(f"{ARCHITECTURE}: {m.group(1)} does not open with its status line, "
-                       f"'*<status> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none>*' (R35)")
+                       f"'*<status> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none> · claims: <links or none>*' (R35)")
     return out
 
 
