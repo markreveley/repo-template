@@ -14,7 +14,7 @@ or source that argues it; the policies and architecture decisions that
 rest on it.
 
 **Does not:** a rule (`POLICY.md`); a description of what is built
-(`ARCHITECTURE.md`); the argument itself (an analysis, in direction); anything a tool
+(`ARCHITECTURE.md`); the argument itself (an analysis, in the archive repo); anything a tool
 could check (then it is a policy with a check).
 
 **Form.**

@@ -38,7 +38,7 @@ class ClientRepo(unittest.TestCase):
         return code, [l for l in out.splitlines() if not l.endswith("finding(s)") and l != "layout ok"]
 
     def test_init_gives_a_passing_repo(self):
-        self.assertEqual(run(client_sync, "--init", self.root)[0], 0)
+        self.assertEqual(run(client_sync, "--init", "--archive=owner/archive", self.root)[0], 0)
         code, found = self.findings()
         self.assertEqual((code, found), (0, []))
         for f in ("README.md", "AGENTS.md", "CLAUDE.md", "state.md", "next.md", ".gitignore", "md/plans/README.md"):
@@ -47,7 +47,7 @@ class ClientRepo(unittest.TestCase):
 
     def test_init_does_not_overwrite(self):
         write(self.root, "README.md", "mine\n")
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         with open(os.path.join(self.root, "README.md")) as f:
             self.assertEqual(f.read(), "mine\n")
 
@@ -58,7 +58,7 @@ class ClientRepo(unittest.TestCase):
         self.assertIn("no md/ folder", found)
 
     def test_dated_lines(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "state.md", "---\ntype: handoff\nupdated: 2026-11-25\n---\n\n# State\n\n"
               "- On 2026-11-25 the bridge was rebuilt.\n"
               "- Moved here by session_019EzEoMb71e8tRnf.\n"
@@ -70,7 +70,7 @@ class ClientRepo(unittest.TestCase):
         self.assertEqual([f.split(":")[1] for f in found], ["8", "9"])
 
     def test_old_handoff_pair(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         os.remove(os.path.join(self.root, "next.md"))
         write(self.root, "next-agents.md", "x")
         write(self.root, "next-operator.md", "x")
@@ -78,8 +78,16 @@ class ClientRepo(unittest.TestCase):
         self.assertEqual(len([f for f in found if "old handoff files" in f]), 1)
         self.assertFalse(any(f.startswith("loose document") for f in found))
 
-    def test_root_document_listed_as_exception(self):
+    def test_archive_repo_must_be_named(self):
         run(client_sync, "--init", self.root)
+        _, found = self.findings()
+        self.assertTrue(any("R39" in f for f in found))
+        run(client_sync, "--init", "--archive=LOCAL.md", self.root)
+        _, found = self.findings()
+        self.assertFalse(any("R39" in f for f in found))
+
+    def test_root_document_listed_as_exception(self):
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "MANIFEST.md", "x")
         write(self.root, "notes.md", "x")
         _, found = self.findings()
@@ -92,30 +100,30 @@ class ClientRepo(unittest.TestCase):
         self.assertTrue(any("notes.md" in f for f in found))
 
     def test_leftover_beside_next(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "next-agents.md", "x")
         self.assertEqual(self.findings()[1], ["leftover handoff file: next-agents.md (merge its steps into next.md and its state into state.md with /update-next, then delete it; R30)"])
 
     def test_state_still_in_agents(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         os.remove(os.path.join(self.root, "state.md"))
         write(self.root, "AGENTS.md", "# x\n\n## State\n\n- y\n")
         found = self.findings()[1]
         self.assertTrue(any("move the State" in f and "AGENTS.md" in f for f in found), found)
 
     def test_readme_without_link(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "md/plans/README.md", "# plans/\n")
         self.assertEqual(len([f for f in self.findings()[1] if "does not link" in f]), 1)
 
     def test_migrate_strips_pins_and_empty_governing_docs(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         pin = "\n---\n\n<!-- pinned from repo-template md/plans/README.md @ abc1234; refresh -->\n## About this folder\ntext\n"
         write(self.root, "md/plans/README.md", "# plans/\n\nOurs.\n" + pin)
         write(self.root, "md/governance/POLICY.md", "# Policy\n" + pin)
         write(self.root, "md/governance/SCHEMA.md", "# Schema\n\nReal content.\n" + pin)
         self.assertTrue(any("pinned template block" in f for f in self.findings()[1]))
-        run(client_sync, "--migrate", self.root)
+        run(client_sync, "--migrate", "--archive=owner/archive", self.root)
         with open(os.path.join(self.root, "md/plans/README.md")) as f:
             text = f.read()
         self.assertIn("Ours.", text)
@@ -127,21 +135,21 @@ class ClientRepo(unittest.TestCase):
         self.assertEqual(self.findings(), (0, []))
 
     def test_analysis_folder_is_reported_then_removed(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         self.assertFalse(os.path.exists(os.path.join(self.root, "md/analysis")))
         write(self.root, "md/analysis/README.md", "# analysis/\n")
         write(self.root, "md/analysis/2026-01-01-x/x.md", "# x\n")
         self.assertTrue(any("md/analysis/ exists" in f for f in self.findings()[1]))
-        code, out = run(client_sync, "--migrate", self.root)
+        code, out = run(client_sync, "--migrate", "--archive=owner/archive", self.root)
         self.assertIn("holds 1 item(s)", out)
         self.assertTrue(os.path.isdir(os.path.join(self.root, "md/analysis")))
         shutil.rmtree(os.path.join(self.root, "md/analysis/2026-01-01-x"))
-        run(client_sync, "--migrate", self.root)
+        run(client_sync, "--migrate", "--archive=owner/archive", self.root)
         self.assertFalse(os.path.exists(os.path.join(self.root, "md/analysis")))
         self.assertEqual(self.findings(), (0, []))
 
     def test_sync_report_and_mark(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         self.assertEqual(run(client_sync, self.root)[0], 0)
         try:
             older = client_sync.git("rev-parse", "HEAD~5").strip()
@@ -161,14 +169,14 @@ class ClientRepo(unittest.TestCase):
             "*accepted · 2026-01-01 · analysis: none · thread: none · claims: none*\n\nThe choice, the alternatives, why.\n")
 
     def test_code_repo_needs_architecture(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "core/mix.exs", "")
         self.assertTrue(any("core/mix.exs" in f and "R37" in f for f in self.findings()[1]))
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH)
         self.assertEqual(self.findings(), (0, []))
 
     def test_architecture_form(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "mix.exs", "")
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("Two parts.\n", ""))
         self.assertTrue(any("section 2 is empty" in f for f in self.findings()[1]))
@@ -178,7 +186,7 @@ class ClientRepo(unittest.TestCase):
         self.assertTrue(any("not '## 1.' to '## 5.'" in f for f in self.findings()[1]))
 
     def test_docs_only_repo_may_leave_sections_empty(self):
-        run(client_sync, "--init", self.root)
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("Two parts.\n", ""))
         self.assertEqual(self.findings(), (0, []))
 

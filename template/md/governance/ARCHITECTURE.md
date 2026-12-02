@@ -50,8 +50,8 @@ Sections and decisions are numbered so other documents cite them
   operator accepts it, built or not, and the plan links to it.
 - The line under a decision's heading gives its status, the date of that
   status, the analysis and thread it came from, and the claims that record
-  it, all in direction. The claims hold the operator's words; the decision
-  here is the index to them and summarises them. The line changes when the
+  it, all in the archive repo. The claims hold the operator's words; the
+  decision here is the index to them and summarises them. The line changes when the
   status does, or when a claim is added.
 - A decision that no longer holds is marked `superseded by Dn` and kept,
   so a number is never reused. Read in order, the decisions are a dated

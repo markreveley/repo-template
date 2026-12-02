@@ -1,8 +1,8 @@
 # repo-template
 
-How a client repo is laid out and the rules it follows. A *client repo* is any repo laid out from this one, including this one. `template/` holds the files a new client repo starts from and the rules for each `md/` folder; `bin/check_layout.py` reports where a client repo departs from the rules, and `bin/client_sync.py` shows what changed here since a client repo last synced.
+How a client repo is laid out and the rules it follows. A *client repo* is any repo laid out from this one, including this one. Each client repo has an *archive repo*, one of the client repos: the repo where its threads, its analyses and the claims behind its decisions are kept, and whose repo manifest lists it with its next step and its last sync. The repo names its archive repo in `AGENTS.md` (R39); an archive repo is its own. `template/` holds the files a new client repo starts from and the rules for each `md/` folder; `bin/check_layout.py` reports where a client repo departs from the rules, and `bin/client_sync.py` shows what changed here since a client repo last synced.
 
-In an agent session, use the agent-files skills: `/check-layout` runs the check, `/client-sync` runs the sync. Both use a local clone of this repo at `~/dev/repos/repo-template` when there is one, and clone it otherwise.
+In an agent session with the skills that run these tools, `/check-layout` runs the check and `/client-sync` runs the sync. Both use a local clone of this repo at `~/dev/repos/repo-template` when there is one, and clone it otherwise.
 
 ## The layout
 
@@ -70,13 +70,13 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 
 ### Handoff and threads
 
-- **R18.** Retired 2026-11-29: analyses are not kept in the client repo (R34), so the rule for them is in direction's `agents.md`.
+- **R18.** Retired 2026-11-29: analyses are not kept in the client repo (R34), so the rule for them is in the archive repo's schema.
 - **R19.** An open question that blocks the next step is an `(operator)` step in `next.md`. Any other open question goes in a plan linked from it.
 - **R20.** The handoff is `state.md` and `next.md`. `/start` reads them; `/end` rewrites them, with what the thread changed and learned. Finished steps and past events are deleted, not kept as history: git has them.
-- **R21.** Threads are kept in the private [direction](https://github.com/markreveley/direction) repo, and not in any other client repo. `/archive-thread` writes each one to direction, in an output folder in the day it started; `/end` calls it, and marks the thread as a dev thread when any code was written in it: any change to source that a repo builds, runs or tests, however small a part of the thread it was.
+- **R21.** Threads are kept in the archive repo (R39), not in the repo they are about. `/archive-thread` writes each one to the archive repo, in an output folder in the day it started; `/end` calls it, and marks the thread as a dev thread when any code was written in it: any change to source that a repo builds, runs or tests, however small a part of the thread it was.
 - **R22.** Retired 2026-11-24: merged into R20.
-- **R34.** No analysis is kept in any client repo other than direction, and `md/` has no `analysis/` folder. An analysis is dated findings and recommendations: a comparison of options, a reading of a source against the repo, the result of an experiment, a research report. It is written in the private [direction](https://github.com/markreveley/direction) repo, in the output folder of the thread that produced it, with its material (data, scripts, experiment code), and it names the commit of each repo it read. Direction's `md/governance/SCHEMA.md` (§13) sets its form. A plan here links to the analysis there, and `md/README.md` links to the repo's section of direction's root `MANIFEST.md`, which lists them.
-- **R30.** `next.md` holds only the ordered list of next steps, each saying whose it is: `(operator)`, `(agent)` or `(agent, blocked on operator)`. `state.md` holds only what is true now and the environment facts a fresh agent needs. Both start from, and keep the form of, `template/next.md` and `template/state.md`. `next.md` is changed through `/update-next`, which also sets the repo's Next cell in direction's `repo-manifest.md` to its first open step.
+- **R34.** No analysis is kept in a client repo other than an archive repo, where analyses are its data, and `md/` has no `analysis/` folder. An analysis is dated findings and recommendations: a comparison of options, a reading of a source against the repo, the result of an experiment, a research report. It is written in the archive repo (R39), in the output folder of the thread that produced it, with its material (data, scripts, experiment code), and it names the commit of each repo it read. The archive repo's `SCHEMA.md` sets its form. A plan here links to the analysis there, and `md/README.md` links to the repo's section of the archive repo's manifest, which lists them.
+- **R30.** `next.md` holds only the ordered list of next steps, each saying whose it is: `(operator)`, `(agent)` or `(agent, blocked on operator)`. `state.md` holds only what is true now and the environment facts a fresh agent needs. Both start from, and keep the form of, `template/next.md` and `template/state.md`. `next.md` is changed through `/update-next`, which also sets the repo's Next cell in the archive repo's repo manifest to its first open step.
 
 ### Private names
 
@@ -88,10 +88,11 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 - **R25.** Plans and `ARCHITECTURE.md` number their decisions from `D1`.
 - **R26.** A bare decision number (`D1`) is used only inside its own document. Elsewhere it is `ARCHITECTURE D1` or `<plan-slug> D1`.
 - **R27.** A plan's decision moves to `ARCHITECTURE.md` under that file's next number as soon as the operator accepts it, built or not, and the plan links to it. A decision the operator has not accepted stays in its plan.
-- **R35.** Each decision in `ARCHITECTURE.md` opens with one line giving its status, the date of that status, where it came from and the claims that record it: `*<proposed | accepted | built | superseded by Dn> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none> · claims: <links or none>*`. The analysis, the thread and the claims are in direction. The claims hold the operator's words, in direction's `dag/`, where every decision of every kind is kept; the entry here is the index to the ones about how this repo is built, and its words summarise them. A decision that no longer holds is marked superseded and kept, so its number is never reused.
+- **R35.** Each decision in `ARCHITECTURE.md` opens with one line giving its status, the date of that status, where it came from and the claims that record it: `*<proposed | accepted | built | superseded by Dn> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none> · claims: <links or none>*`. The analysis, the thread and the claims are in the archive repo. The claims hold the operator's words, in the archive repo, where every decision of every kind is kept; the entry here is the index to the ones about how this repo is built, and its words summarise them. A decision that no longer holds is marked superseded and kept, so its number is never reused.
 - **R36.** `ARCHITECTURE.md` keeps every decision about how the repo's work is built, including the method, the toolchain and the libraries it depends on, because no other governing document keeps decisions.
 - **R37.** A repo that builds code keeps `ARCHITECTURE.md`, with its sections 1 to 4 written: what the thing is, its parts, its flow, and its boundaries and invariants. A repo builds code when its root, or a folder directly in it, holds a build file: `mix.exs`, `package.json`, `pyproject.toml`, `setup.py`, `Cargo.toml`, `go.mod`, a Lake file, `Gemfile`, `pom.xml`, `build.gradle` or `CMakeLists.txt`. Every such repo has parts to describe, so an agent opening any of them finds the same five sections in the same place. The sections are short and link to the repo's longer documents rather than repeat them, so the two do not drift apart.
 - **R38.** A repo may depart from a rule only by listing the departure in `AGENTS.md`, under `## Exceptions to repo-template`: one bullet each, opening with the rule (`- R3: ...`), then what the repo does instead and why. The check reads the names in backticks on the R3 bullets as documents allowed at the root; it does not check any other exception. A departure not listed there is a finding to fix.
+- **R39.** `AGENTS.md` names the repo's archive repo, on a line in its Working section: ``- Archive repo: `<owner>/<repo>`.``, with "(this repo)" when the repo is its own archive. A public repo whose archive repo is private writes ``- Archive repo: named in `LOCAL.md`.`` instead and names it there (R23). repo-template names no archive repo: each client declares its own.
 
 ### Scheduled tasks
 
@@ -109,11 +110,11 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 
 A new repo:
 
-1. Create the repo, clone it, and run `/client-sync` with `--init` (or `bin/client_sync.py --init <repo>`). It copies `template/` into the repo without overwriting anything, writes a README in each `md/` folder that links to its rules here, and writes `md/docs/repo-template-sync.md`.
+1. Create the repo, clone it, and run `/client-sync` with `--init` (or `bin/client_sync.py --init --archive=<owner>/<repo> <repo>`, naming its archive repo, R39). It copies `template/` into the repo without overwriting anything, writes a README in each `md/` folder that links to its rules here, and writes `md/docs/repo-template-sync.md`.
 2. Replace every `<placeholder>` in `README.md`, `AGENTS.md`, `state.md` and `next.md`.
 3. Run `/check-layout`.
 
-An existing repo: run `/client-sync` with `--migrate`, which also strips pinned blocks left from before 2026-11-24, deletes governing documents left holding only a title, and removes an `md/analysis/` folder that holds only its README (one that holds analyses is reported, for moving to direction; R34). Then run `/check-layout`, move or write what it names, and repoint links (`grep -rn "](old/path"`).
+An existing repo: run `/client-sync` with `--migrate`, which also strips pinned blocks left from before 2026-11-24, deletes governing documents left holding only a title, and removes an `md/analysis/` folder that holds only its README (one that holds analyses is reported, for moving to the archive repo; R34). Then run `/check-layout`, move or write what it names, and repoint links (`grep -rn "](old/path"`).
 
 ## Checking
 
@@ -137,6 +138,7 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 | `next.md` exists at the root; `next-agents.md` and `next-operator.md` are reported for merging | R1, R30 |
 | No other `.md` file sits at the root, except `LOCAL.md`, `LICENSE.md`, `CHANGELOG.md` and those `AGENTS.md` lists as exceptions to R3 | R3, R38 |
 | `CLAUDE.md` has a line starting `@AGENTS.md` | R4 |
+| `AGENTS.md` names the repo's archive repo, or says it is named in `LOCAL.md` | R39 |
 | `md/` exists, and so do its six default folders | R5 |
 | `md/` has no `analysis/` folder | R34 |
 | Every folder directly in `md/` has a `README.md` | R6 |
@@ -157,7 +159,7 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 - R4: that `CLAUDE.md` adds nothing beyond the import.
 - R20, R30, R32: what the handoff files and `AGENTS.md` say, beyond the dates and session ids the check finds.
 - R8: what an added folder's README says, and its row in `md/README.md`.
-- R34: that an analysis was written in direction, and that `md/README.md` links to the repo's list there.
+- R34: that an analysis was written in the archive repo, and that `md/README.md` links to the repo's list there.
 - R10, R15 to R30, R36: the form of governing documents other than `ARCHITECTURE.md`, names, status lines, headers, open questions, what the handoff files hold, threads, private names, which decisions belong in `ARCHITECTURE.md`, scheduled tasks, pushing.
 - R37: whether `ARCHITECTURE.md`'s sections are short and true to the code.
 - R33: which tool was chosen, and what was measured.

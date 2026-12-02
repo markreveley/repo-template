@@ -5,6 +5,7 @@
   client_sync.py --names [repo]     the same, file names only
   client_sync.py --mark [repo]      record repo-template's current commit as synced
   client_sync.py --init [repo]      start a repo: copy template/ in without overwriting, write the sync record
+                                    (--archive=<owner>/<repo>, or --archive=LOCAL.md, fills AGENTS.md's archive line; R39)
   client_sync.py --migrate [repo]   --init, plus strip pre-2026-11-24 pinned blocks, drop title-only governing documents,
                                     and remove an md/analysis/ that holds only its README
 
@@ -21,7 +22,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # repo-temp
 TEMPLATE = os.path.join(HERE, "template")
 SYNC_FILE = os.path.join("md", "docs", "repo-template-sync.md")
 DEFAULT_FOLDERS = ["governance", "docs", "plans", "issues", "audits", "tested"]
-MOVED_OUT = "analysis"  # analyses live in direction, not in the client repo (R34)
+MOVED_OUT = "analysis"  # analyses live in the archive repo, not in the client repo (R34)
 GOVERNING = ["ARCHITECTURE", "POLICY", "SCHEMA", "PROCEDURE", "DOCTRINE"]
 WATCHED = ["template", "README.md"]  # what a client repo takes up from repo-template
 RULES_URL = "https://github.com/markreveley/repo-template/blob/main/template/md/{}README.md"
@@ -120,10 +121,10 @@ def migrate(root, say):
     if os.path.isdir(old):
         rest = sorted(f for f in os.listdir(old) if f != "README.md")
         if rest:
-            say(f"md/{MOVED_OUT}/ holds {len(rest)} item(s): move each analysis to direction, then run this again (R34)")
+            say(f"md/{MOVED_OUT}/ holds {len(rest)} item(s): move each analysis to the archive repo, then run this again (R34)")
         else:
             shutil.rmtree(old)
-            say(f"removed md/{MOVED_OUT}/ (held only its README; analyses live in direction, R34)")
+            say(f"removed md/{MOVED_OUT}/ (held only its README; analyses live in the archive repo, R34)")
     for folder in [""] + DEFAULT_FOLDERS:
         p = os.path.join(root, "md", folder, "README.md")
         if not os.path.isfile(p):
@@ -155,11 +156,32 @@ def migrate(root, say):
             say("updated " + os.path.relpath(p, root))
 
 
+ARCHIVE_PLACEHOLDER = re.compile(r"^- Archive repo: <[^>\n]*>", re.M)
+
+
+def fill_archive(root, archive, say):
+    """Replace the starting AGENTS.md's archive placeholder with the repo's archive repo (R39)."""
+    path = os.path.join(root, "AGENTS.md")
+    if not os.path.isfile(path):
+        return
+    with open(path) as f:
+        text = f.read()
+    line = "- Archive repo: named in `LOCAL.md`" if archive == "LOCAL.md" else f"- Archive repo: `{archive}`"
+    new = ARCHIVE_PLACEHOLDER.sub(line, text, count=1)
+    if new != text:
+        with open(path, "w") as f:
+            f.write(new)
+        say("named the archive repo in AGENTS.md")
+
+
 def main(argv):
     action = "report"
     args = []
+    archive = None
     for a in argv:
-        if a in ("--names", "--mark", "--init", "--migrate"):
+        if a.startswith("--archive="):
+            archive = a.split("=", 1)[1]
+        elif a in ("--names", "--mark", "--init", "--migrate"):
             action = a[2:]
         elif a in ("-h", "--help"):
             print(__doc__)
@@ -173,6 +195,8 @@ def main(argv):
     try:
         if action in ("init", "migrate"):
             init(root, print)
+            if archive:
+                fill_archive(root, archive, print)
             if action == "migrate":
                 migrate(root, print)
             return 0

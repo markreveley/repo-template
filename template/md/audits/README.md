@@ -11,7 +11,7 @@ checked with its result, and the fixes that followed with their commits.
 
 **Does not:** the fix itself (a commit), a finding on its own (`../issues/`), a
 recommendation about where the repo should go (an analysis, kept in the
-direction repo; repo-template R34).
+archive repo; repo-template R34).
 
 **Names:** `YYYY-MM-DD-<slug>.md`. A second audit of the same scope is a new
 file that says what changed since the first.

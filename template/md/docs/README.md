@@ -10,7 +10,7 @@ outside system the repo depends on, and `repo-template-sync.md`, the record
 of the repo-template commit the repo last synced to (R31).
 
 **Does not:** a rule the repo enforces (`governance/POLICY.md`), a data format
-(`governance/SCHEMA.md`), findings from looking into something (an analysis, in direction),
+(`governance/SCHEMA.md`), findings from looking into something (an analysis, in the archive repo),
 steps still to be done (`plans/`).
 
 **Names:** `<topic>.md`, words joined by hyphens. Lower case is usual, not

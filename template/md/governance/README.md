@@ -23,4 +23,4 @@ How they relate:
 - An architecture decision cites both.
 
 **Does not belong here:** a guide or a document about one piece of the
-repo (`docs/`), a plan (`plans/`), an analysis (direction; repo-template R34).
+repo (`docs/`), a plan (`plans/`), an analysis (the archive repo; repo-template R34).

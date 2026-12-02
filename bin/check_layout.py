@@ -60,6 +60,16 @@ def exceptions(r, rule):
     return names
 
 
+ARCHIVE_LINE = re.compile(r"^- Archive repo: (`[\w.-]+/[\w.-]+`|named in `LOCAL\.md`)", re.M)
+
+
+def archive_named(r):
+    if ARCHIVE_LINE.search(read(os.path.join(r, "AGENTS.md"))):
+        return []
+    return ["AGENTS.md does not name the repo's archive repo: add \"- Archive repo: `<owner>/<repo>`.\" "
+            "to its Working section, or \"- Archive repo: named in `LOCAL.md`.\" in a public repo (R39)"]
+
+
 def loose_root(r):
     allowed = ROOT_ALLOWED | {"next-agents.md", "next-operator.md"} | exceptions(r, "R3")
     return [f"loose document at root: {f} (a governing document goes in md/governance/, anything else under md/; "
@@ -82,7 +92,7 @@ def md_folders(r):
 
 def no_analysis(r):
     if os.path.isdir(os.path.join(r, "md", client_sync.MOVED_OUT)):
-        return [f"md/{client_sync.MOVED_OUT}/ exists: analyses live in direction; move each one there, then run /client-sync --migrate (R34)"]
+        return [f"md/{client_sync.MOVED_OUT}/ exists: analyses live in the archive repo; move each one there, then run /client-sync --migrate (R34)"]
     return []
 
 
@@ -235,6 +245,7 @@ CHECKS = [
     ("`next.md` exists at the root; `next-agents.md` and `next-operator.md` are reported for merging", "R1, R30", next_file),
     ("No other `.md` file sits at the root, except `LOCAL.md`, `LICENSE.md`, `CHANGELOG.md` and those `AGENTS.md` lists as exceptions to R3", "R3, R38", loose_root),
     ("`CLAUDE.md` has a line starting `@AGENTS.md`", "R4", claude_import),
+    ("`AGENTS.md` names the repo's archive repo, or says it is named in `LOCAL.md`", "R39", archive_named),
     ("`md/` exists, and so do its six default folders", "R5", md_folders),
     ("`md/` has no `analysis/` folder", "R34", no_analysis),
     ("Every folder directly in `md/` has a `README.md`", "R6", md_readmes),
