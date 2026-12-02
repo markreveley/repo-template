@@ -1,6 +1,6 @@
 ---
 type: handoff
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # State
@@ -14,6 +14,8 @@ updated: 2026-11-30
 - `bin/check_layout.py` and `bin/client_sync.py` are the tools (Python, standard library only). The tests pass, and `bin/check_layout.py` passes on this repo.
 - The skills that run them, `/check-layout` and `/client-sync`, are kept outside this repo; `/start` runs `/check-layout` on every repo it opens.
 - repo-template names no client repo. Which clients are synced and when they were last checked is recorded in the archive repo's repo manifest, not here.
+- The one-way-links plan ([`md/plans/2026-12-01-one-way-links/`](md/plans/2026-12-01-one-way-links/one-way-links.md)) is accepted and not yet carried out: R34 and R35 still have a client repo link into its archive repo, and the check still requires R35's `claims:` field. `next.md` step 1 carries it out.
+- `client_sync.py --init --archive=<owner>/<repo>` (or `--archive=LOCAL.md`) fills a new repo's archive line (R39); without it, `/check-layout` reports the line missing.
 - git: everything committed and pushed to `main`.
 
 ## Environment facts
