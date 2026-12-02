@@ -166,7 +166,7 @@ class ClientRepo(unittest.TestCase):
     ARCH = ("# x: architecture\n\n> Status: built · 2026-01-01 · describes what is built\n\n"
             "## 1. Thesis\n\nA thing.\n\n## 2. Parts\n\nTwo parts.\n\n## 3. Flow\n\nIn, then out.\n\n"
             "## 4. Boundaries and invariants\n\nOne rule.\n\n## 5. Decisions\n\n### D1. A choice\n\n"
-            "*accepted · 2026-01-01 · analysis: none · thread: none · claims: none*\n\nThe choice, the alternatives, why.\n")
+            "*accepted · 2026-01-01*\n\nThe choice, the alternatives, why.\n")
 
     def test_code_repo_needs_architecture(self):
         run(client_sync, "--init", "--archive=owner/archive", self.root)
@@ -180,10 +180,44 @@ class ClientRepo(unittest.TestCase):
         write(self.root, "mix.exs", "")
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("Two parts.\n", ""))
         self.assertTrue(any("section 2 is empty" in f for f in self.findings()[1]))
-        write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("*accepted · 2026-01-01 · analysis: none · thread: none · claims: none*\n\n", ""))
+        write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("*accepted · 2026-01-01*\n\n", ""))
         self.assertTrue(any("D1 does not open with its status line" in f for f in self.findings()[1]))
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("## 3. Flow", "## Flow"))
         self.assertTrue(any("not '## 1.' to '## 5.'" in f for f in self.findings()[1]))
+
+    def test_old_status_line_is_reported(self):
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
+        write(self.root, "md/governance/ARCHITECTURE.md",
+              self.ARCH.replace("*accepted · 2026-01-01*", "*accepted · 2026-01-01 · analysis: none · thread: none · claims: none*"))
+        found = self.findings()[1]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("still carries analysis", found[0])
+
+    def test_links_into_the_archive_repo(self):
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
+        write(self.root, "md/plans/2026-01-01-x/x.md",
+              "# x\n\n> Status: proposed · 2026-01-01 · from [a](https://github.com/owner/archive/blob/main/a.md)\n\n"
+              "See [another repo](https://github.com/owner/archive-tools) and [the org](https://github.com/owner).\n")
+        write(self.root, "next.md", "# Next\n\n1. **(operator)** Read [it](https://GitHub.com/owner/archive#x).\n")
+        found = [f for f in self.findings()[1] if "R40" in f]
+        self.assertEqual([f.split(":")[0] + ":" + f.split(":")[1] for f in found], ["md/plans/2026-01-01-x/x.md:3", "next.md:3"])
+
+    def test_archive_named_in_local_md(self):
+        run(client_sync, "--init", "--archive=LOCAL.md", self.root)
+        write(self.root, "md/docs/x.md", "# x\n\n[a](https://github.com/owner/private-archive/tree/main/a)\n")
+        self.assertEqual(self.findings(), (0, []))
+        write(self.root, "LOCAL.md", "# Local\n\n- Archive repo: `owner/private-archive`\n")
+        self.assertEqual([f.split(":")[0] for f in self.findings()[1]], ["md/docs/x.md"])
+
+    def test_own_archive_may_link_to_itself(self):
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
+        agents = os.path.join(self.root, "AGENTS.md")
+        with open(agents) as f:
+            text = f.read().replace("- Archive repo: `owner/archive`", "- Archive repo: `owner/archive` (this repo)")
+        with open(agents, "w") as f:
+            f.write(text)
+        write(self.root, "md/docs/x.md", "# x\n\n[a](https://github.com/owner/archive/blob/main/a.md)\n")
+        self.assertEqual(self.findings(), (0, []))
 
     def test_docs_only_repo_may_leave_sections_empty(self):
         run(client_sync, "--init", "--archive=owner/archive", self.root)

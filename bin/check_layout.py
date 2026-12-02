@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """check_layout.py [repo] | --list-checks: report where a client repo departs from repo-template (README, "What the check enforces").
 
-Reads file and folder names, CLAUDE.md's import, the R3 exceptions listed in AGENTS.md, the folder READMEs' links, the sync record, the dates and session ids in
-state.md, next.md and AGENTS.md, and the section headings and decision lines of ARCHITECTURE.md; nothing else.
+Reads file and folder names, CLAUDE.md's import, the R3 exceptions and the archive repo named in AGENTS.md (or LOCAL.md), the folder READMEs' links,
+the sync record, the dates and session ids in state.md, next.md and AGENTS.md, the section headings and decision lines of ARCHITECTURE.md, and
+the links in tracked Markdown files; nothing else.
 Exit 0 prints "layout ok"; exit 1 means at least one finding; exit 2 means the directory does not exist.
 Standard library only; Python 3.9 or later.
 """
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
@@ -61,6 +63,7 @@ def exceptions(r, rule):
 
 
 ARCHIVE_LINE = re.compile(r"^- Archive repo: (`[\w.-]+/[\w.-]+`|named in `LOCAL\.md`)", re.M)
+ARCHIVE_NAME = re.compile(r"^-? ?Archive repo: `([\w.-]+)/([\w.-]+)`(.*)$", re.M)
 
 
 def archive_named(r):
@@ -68,6 +71,51 @@ def archive_named(r):
         return []
     return ["AGENTS.md does not name the repo's archive repo: add \"- Archive repo: `<owner>/<repo>`.\" "
             "to its Working section, or \"- Archive repo: named in `LOCAL.md`.\" in a public repo (R39)"]
+
+
+def archive_repo(r):
+    """(owner, repo) of the repo's archive repo, from AGENTS.md, or from LOCAL.md when AGENTS.md says it is named there (R39).
+    None when it is not named, cannot be read on this machine, or is the repo itself."""
+    for f in ("AGENTS.md", "LOCAL.md"):
+        m = ARCHIVE_NAME.search(read(os.path.join(r, f)))
+        if m:
+            return None if "(this repo)" in m.group(3) else (m.group(1), m.group(2))
+    return None
+
+
+SKIP_DIRS = {".git", "node_modules", "deps", "_build", "vendor", "target", ".venv", "__pycache__"}
+
+
+def tracked_markdown(r):
+    """The repo's tracked .md files, from git; in a directory that is not a git repo, every .md file outside SKIP_DIRS."""
+    try:
+        out = subprocess.run(["git", "-C", r, "ls-files", "-z", "--", "*.md"], capture_output=True, text=True, check=True).stdout
+        if subprocess.run(["git", "-C", r, "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() == os.path.realpath(r):
+            return sorted(f for f in out.split("\0") if f)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    found = []
+    for dirpath, dirs, files in os.walk(r):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        found += [os.path.relpath(os.path.join(dirpath, f), r) for f in files if f.endswith(".md")]
+    return sorted(found)
+
+
+def no_archive_links(r):
+    archive = archive_repo(r)
+    if not archive:
+        return []
+    owner, repo = (re.escape(x) for x in archive)
+    url = re.compile(rf"github\.com/{owner}/{repo}(?![\w.-])|{owner}\.github\.io/{repo}(?![\w.-])", re.I)
+    out = []
+    for f in tracked_markdown(r):
+        if f == "LOCAL.md":
+            continue
+        for n, line in enumerate(read(os.path.join(r, f)).split("\n"), 1):
+            if url.search(line):
+                out.append(f"{f}:{n}: links into the archive repo; remove the link, and keep what it attributed in the archive repo's "
+                           f"list for this repo, naming the target at most in words (R40, R41)")
+    return out
 
 
 def loose_root(r):
@@ -175,7 +223,8 @@ NOT_SOURCE = {"md", "deps", "_build", "node_modules", "vendor", "target", "templ
 ARCHITECTURE = os.path.join("md", "governance", "ARCHITECTURE.md")
 SECTION = re.compile(r"^## (\d)\.\s", re.M)
 DECISION = re.compile(r"^### (D\d+)\.")
-STATUS_LINE = re.compile(r"^\*(proposed|accepted|built|superseded by D\d+) · \d{4}-\d{2}-\d{2} · analysis: .+ · thread: .+ · claims: .+\*$")
+STATUS_LINE = re.compile(r"^\*(proposed|accepted|built|superseded by D\d+) · \d{4}-\d{2}-\d{2}\*$")
+OLD_STATUS_LINE = re.compile(r"^\*(proposed|accepted|built|superseded by D\d+) · \d{4}-\d{2}-\d{2} · analysis: ")
 
 
 def build_files(r):
@@ -213,9 +262,11 @@ def architecture_form(r):
         if not m:
             continue
         nxt = next((l.strip() for l in lines[i + 1:] if l.strip()), "")
-        if not STATUS_LINE.match(nxt):
-            out.append(f"{ARCHITECTURE}: {m.group(1)} does not open with its status line, "
-                       f"'*<status> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none> · claims: <links or none>*' (R35)")
+        if OLD_STATUS_LINE.match(nxt):
+            out.append(f"{ARCHITECTURE}: {m.group(1)}'s status line still carries analysis, thread and claims; cut it to "
+                       f"'*<status> · YYYY-MM-DD*' once the archive repo lists them (R35, R41)")
+        elif not STATUS_LINE.match(nxt):
+            out.append(f"{ARCHITECTURE}: {m.group(1)} does not open with its status line, '*<status> · YYYY-MM-DD*' (R35)")
     return out
 
 
@@ -246,6 +297,7 @@ CHECKS = [
     ("No other `.md` file sits at the root, except `LOCAL.md`, `LICENSE.md`, `CHANGELOG.md` and those `AGENTS.md` lists as exceptions to R3", "R3, R38", loose_root),
     ("`CLAUDE.md` has a line starting `@AGENTS.md`", "R4", claude_import),
     ("`AGENTS.md` names the repo's archive repo, or says it is named in `LOCAL.md`", "R39", archive_named),
+    ("No tracked `.md` file links into the archive repo `AGENTS.md` names (or `LOCAL.md`, when `AGENTS.md` says it is named there), unless the repo is its own archive", "R40", no_archive_links),
     ("`md/` exists, and so do its six default folders", "R5", md_folders),
     ("`md/` has no `analysis/` folder", "R34", no_analysis),
     ("Every folder directly in `md/` has a `README.md`", "R6", md_readmes),
@@ -253,7 +305,7 @@ CHECKS = [
     ("No `.md` file sits directly in `md/` except `md/README.md`", "R9", loose_md),
     ("`md/governance/` holds only `README.md` and the five governing documents", "R11", governance_only),
     ("A repo with a build file at its root or in a folder directly in it (`mix.exs`, `package.json`, `pyproject.toml` and the like) has `md/governance/ARCHITECTURE.md`", "R37", architecture_present),
-    ("`ARCHITECTURE.md` has sections `## 1.` to `## 5.` in order; in a repo with a build file, sections 1 to 4 hold text; each decision opens with its status line", "R10, R35, R37", architecture_form),
+    ("`ARCHITECTURE.md` has sections `## 1.` to `## 5.` in order; in a repo with a build file, sections 1 to 4 hold text; each decision opens with its status line, `*<status> · YYYY-MM-DD*`", "R10, R35, R37", architecture_form),
     ("No pinned template block from before 2026-11-24 is left in `md/`", "R7", leftover_pins),
     ("No date or session id in `state.md`, `next.md` or `AGENTS.md`, except in a path or on a line marked `<!-- dated -->`", "R20, R30, R32", dated_lines),
     ("`md/docs/repo-template-sync.md` has a `synced:` commit", "R31", sync_record),

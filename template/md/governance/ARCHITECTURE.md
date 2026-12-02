@@ -38,7 +38,7 @@ architecture is being built in stages.
 ## 4. Boundaries and invariants
 ## 5. Decisions
 ### D1. <decision>
-*<proposed | accepted | built | superseded by Dn> · YYYY-MM-DD · analysis: <link or none> · thread: <link or none> · claims: <links or none>*
+*<proposed | accepted | built | superseded by Dn> · YYYY-MM-DD*
 
 <the choice, the alternatives, why>
 ```
@@ -48,11 +48,12 @@ Sections and decisions are numbered so other documents cite them
 
 - A plan's decision moves here under the next number as soon as the
   operator accepts it, built or not, and the plan links to it.
-- The line under a decision's heading gives its status, the date of that
-  status, the analysis and thread it came from, and the claims that record
-  it, all in the archive repo. The claims hold the operator's words; the
-  decision here is the index to them and summarises them. The line changes when the
-  status does, or when a claim is added.
+- The line under a decision's heading gives its status and the date of
+  that status, and changes when the status does (repo-template R35).
+- The analysis and thread a decision came from, and the claims that record
+  it, are in the archive repo, which lists them against the decision and
+  links to it here; nothing here links to them (repo-template R40, R41).
+  The claims hold the operator's words; the decision here summarises them.
 - A decision that no longer holds is marked `superseded by Dn` and kept,
   so a number is never reused. Read in order, the decisions are a dated
   record of how the design was settled.

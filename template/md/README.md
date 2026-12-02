@@ -16,8 +16,9 @@ yet (repo-template README, R5 and R6).
 These files in repo-template's `template/md/` say what belongs in each
 folder and what does not. In a repo, each folder's README says what is in it
 there and links to the matching file here (R7). The repo's analyses
-are listed in its section of its archive repo's manifest (R39),
-and the repo's `md/README.md` links to that section (R34). A repo may add a folder
+are listed under the repo in its archive repo, with the plans and decisions
+here that rest on them (R34, R41). Nothing here links into the archive repo
+(R40). A repo may add a folder
 (`glossary/` exists elsewhere) if it gives it a README that says what belongs
 there and how files are named, and a row in its `md/README.md` table (R8).
 
@@ -25,10 +26,11 @@ Where a document goes when it could go in two places:
 
 - It says what to do next: a plan. It says what was found (a comparison, a
   reading of a source, the result of an experiment, a research report): an
-  analysis, which is not kept in the repo. It is written in the archive repo, and
-  the plan links to it there (repo-template R34). A document that does both
-  is an analysis in the archive repo whose recommendations become a plan's steps
-  here, linked both ways.
+  analysis, which is not kept in the repo. It is written in the archive repo,
+  which records the plan that rests on it (repo-template R34, R41). A document
+  that does both is an analysis in the archive repo whose recommendations
+  become a plan's steps here; the archive repo links the two, and the plan
+  names the analysis at most in words (R40).
 - It records a problem in something: an issue. Something was learned from
   fixing it: `docs/`.
 - It is a rule, a format, a method, a design or a principle that the repo
