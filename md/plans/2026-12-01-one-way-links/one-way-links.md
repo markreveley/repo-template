@@ -17,11 +17,10 @@ With D1, R39's `LOCAL.md` option works as meant: a public repo names its archive
 
 ## Steps
 
-Steps 1 (the archive repo's attribution lists) and 2 (the rules R30, R34, R35, R40 and R41, the `template/` forms, and the check) are done.
+Steps 1 (the archive repo's attribution lists), 2 (the rules R30, R34, R35, R40 and R41, the `template/` forms, and the check) and 4 (the skills) are done.
 
-3. **The clients.** In each client repo: remove the links into the archive from tracked files, `/client-sync` to the new rules, and `/check-layout` until it passes. A repo whose own rules require such a link changes that rule too.
-4. **The skills.** The skills that write these links (thread archiving, `/update-next`) write them into the archive instead.
+3. **The clients.** In each client repo: remove the links into the archive from tracked files, `/client-sync` to the new rules, and `/check-layout` until it passes. A repo whose own rules require such a link changes that rule too. Two clients are left; the archive repo's `next.md` tracks them.
 
 ## Waits on
 
-Nothing: the operator accepted D1 to D4.
+The operator: one client's change is a pull request to merge, and another needs a session with push access to it.
