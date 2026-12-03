@@ -13,7 +13,7 @@ Rules for any agent and for people working on repo-template itself. repo-templat
 - `bin/check_layout.py`: the check. Each check is an entry in `CHECKS`, with its rule and its line in the README's table.
 - `bin/client_sync.py`: the sync record, `--init`, `--migrate`, and the report of what changed since a client repo's last sync.
 - `tests/test_tools.py`: tests of both, in throwaway repos. `python3 -m unittest discover tests`.
-- `md/`: repo-template's own documents (the Python-port plan). The layout survey behind the rules is an analysis, so it is in the archive repo (R34).
+- `md/`: repo-template's own documents: its plans and issues. The layout survey behind the rules is an analysis, so it is in the archive repo (R34).
 
 ## Working
 
