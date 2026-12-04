@@ -1,6 +1,6 @@
 ---
 type: handoff
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # State
@@ -15,7 +15,8 @@ updated: 2026-12-03
 - The skills that run them, `/check-layout` and `/client-sync`, are kept outside this repo; `/start` runs `/check-layout` on every repo it opens.
 - repo-template names no client repo. Which clients are synced and when they were last checked is recorded in the archive repo's repo manifest, not here.
 - Links run one way (R40, R41): no client repo's tracked file links into its archive repo, and the archive repo keeps each decision's and plan's attribution. `bin/check_layout.py` reports any such link, reading the archive repo from `AGENTS.md`, or from `LOCAL.md` when `AGENTS.md` says it is named there; it also reports a decision status line still in the old form. Decisions D1 to D4 in [`md/governance/ARCHITECTURE.md`](md/governance/ARCHITECTURE.md) record why. The [one-way-links plan](md/plans/2026-12-01-one-way-links/one-way-links.md) is done in every client repo.
-- The [one-standard plan](md/plans/2026-12-03-one-standard/one-standard.md) is proposed: four small fixes (S1 to S4) not yet made, and ten decisions (D1 to D10) waiting on the operator's rulings.
+- The [one-standard plan](md/plans/2026-12-03-one-standard/one-standard.md) is proposed: four small fixes (S1 to S4) not yet made, and nine decisions waiting on the operator's rulings (D6 is dropped).
+- The [decisions-in-the-record plan](md/plans/2026-12-04-decisions-in-the-record/decisions-in-the-record.md) is proposed: a decision in a plan or `ARCHITECTURE.md` would become a pointer to its node in the repo's own record, with no numbers. It changes R25 to R27 and R35, and rests on socrates' plan 0008.
 - `client_sync.py --init --archive=<owner>/<repo>` (or `--archive=LOCAL.md`) fills a new repo's archive line (R39); without it, `/check-layout` reports the line missing.
 - git: everything committed and pushed to `main`.
 
