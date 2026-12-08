@@ -1,6 +1,6 @@
 # One-way links: the archive repo points at its clients, never back
 
-> Status: done · 2026-12-01
+> Status: in progress · 2026-12-06
 
 A client repo's tracked files link into its archive repo today: each `ARCHITECTURE.md` decision links its analysis, thread and claims (R35); a plan links its analysis (R34); `md/README.md` links the repo's section of the archive's manifest (R34); and an operator question in `next.md` may link the analysis that answers it. In a public repo with a private archive, those links name the archive, which R23 and R39 mean to keep private, and R39's `LOCAL.md` option cannot hide a name that every link repeats.
 
@@ -17,4 +17,4 @@ With D1, R39's `LOCAL.md` option works as meant: a public repo names its archive
 
 ## Steps
 
-All four are done: the archive repo's attribution lists, the rules (R30, R34, R35, R40, R41) with the `template/` forms and the check, the client repos, and the skills.
+Three of four are done: the archive repo's attribution lists, the rules (R30, R34, R35, R40, R41) with the `template/` forms and the check, and the skills. The client repos step is open: artifact-dev-digest and beatcode-lean still link into their archive repo.
