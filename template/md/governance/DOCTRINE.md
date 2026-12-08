@@ -29,5 +29,5 @@ on what it means here>. *From:* <analysis or source>. *Serves:* P2, P7,
 ARCHITECTURE D1.
 ```
 
-In a repo that keeps a DAG of claims, each statement here is a claim and
-this file is generated from them.
+In a repo whose operator keeps a record of ratified statements, each
+statement here is one of them, and this file is generated from that record.
