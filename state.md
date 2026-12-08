@@ -1,6 +1,6 @@
 ---
 type: handoff
-updated: 2026-12-06
+updated: 2026-12-08
 ---
 
 # State

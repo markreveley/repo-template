@@ -152,7 +152,8 @@ class ClientRepo(unittest.TestCase):
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         self.assertEqual(run(client_sync, self.root)[0], 0)
         try:
-            older = client_sync.git("rev-parse", "HEAD~5").strip()
+            last = client_sync.git("log", "-1", "--format=%H", "--", *client_sync.WATCHED).strip()
+            older = client_sync.git("rev-parse", last + "~1").strip()
         except RuntimeError:
             self.skipTest("repo-template clone is too shallow; fetch more history")
         client_sync.write_sync_record(self.root, older)
