@@ -1,12 +1,12 @@
 schema: spec-driven
 
 context: |
-  How specs and changes are kept is in repo-template's rules R42 to R48 and this repo's AGENTS.md.
+  How specs and changes are kept is in repo-template's rules R42 to R49 and this repo's AGENTS.md.
   The software is the tools in bin/ that check and sync client repos (Python, standard library only). Their tests are in tests/.
   The rules themselves are not software: the README states them.
 
 rules:
   specs:
     - Open a new capability with a Purpose that says why the capability exists
-    - Give every scenario a "- **Test:**" line naming the file that checks it, or "none"
+    - Give every scenario an ID label and a "- **Test:**" line naming the file that checks it, or "none"
     - Write what can be observed from outside the software, not how the code is arranged

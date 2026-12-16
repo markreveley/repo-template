@@ -120,7 +120,24 @@ class TestLinks(unittest.TestCase):
     # [LINK-3.3]
     def test_no_labels(self):
         self.write("openspec/specs/greeting/spec.md", UNLABELLED)
+        self.one("openspec/specs/greeting/spec.md: none of its 2 scenario(s) has an ID label")
+
+    # [LINK-3.4]
+    def test_open_change_without_labels(self):
+        new = "## ADDED Requirements\n\n### Requirement: X\nIt SHALL x.\n\n#### Scenario: Xing\n- **WHEN** x\n- **THEN** x\n"
+        self.write("openspec/changes/archive/2026-01-01-add-x/specs/greeting/spec.md", new)
         self.assertEqual(self.found(), [])
+        self.write("openspec/changes/add-x/specs/greeting/spec.md", new)
+        self.one("openspec/changes/add-x/specs/greeting/spec.md", "has an ID label")
+        self.write("openspec/changes/add-x/specs/greeting/spec.md", new + "\n#### Scenario: [GREET-2.2] Y\n- **WHEN** y\n- **THEN** y\n")
+        self.one("openspec/changes/add-x/specs/greeting/spec.md:6", "'Xing' has no ID label")
+
+    # [LINK-2.1]: labels that only an open change has are followed too
+    def test_dangling_with_labels_only_in_a_change(self):
+        shutil.rmtree(os.path.join(self.root, "openspec/specs"))
+        self.write("openspec/changes/add-x/specs/greeting/spec.md", SPEC)
+        self.write("tests/greet.py", "# [GREET-9.9]\n")
+        self.one("tests/greet.py:1", "[GREET-9.9]")
 
     # [LINK-4.1]
     def test_exit_codes(self):

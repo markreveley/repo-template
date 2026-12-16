@@ -76,16 +76,23 @@ def code_files(r):
     return sorted({f for f in files if f and not f.endswith(".md") and not f.startswith("openspec" + os.sep)})
 
 
+def unlabelled(rel, items):
+    """Each scenario with no ID label; a spec where none has one is a single finding."""
+    scenarios = [h for h in items if h["scenario"]]
+    bare = [h for h in scenarios if not h["label"]]
+    if bare and len(bare) == len(scenarios):
+        return [f"{rel}: none of its {len(bare)} scenario(s) has an ID label, such as [AUTH-3.1] (R48)"]
+    return [f"{h['at']}: scenario '{h['name']}' has no ID label (R48)" for h in bare]
+
+
 def findings(r):
     out, seen = [], {}
     for rel in spec_files(r, "specs"):
         items = headings(r, rel)
-        labelled = any(h["scenario"] and h["label"] for h in items)
+        out += unlabelled(rel, items)
         for h in items:
             label = h["label"]
             if not label:
-                if labelled and h["scenario"]:
-                    out.append(f"{h['at']}: scenario '{h['name']}' has no ID label, and others in this spec do (R48)")
                 continue
             if label in seen:
                 out.append(f"{h['at']}: the label [{label}] is already used at {seen[label]} (R48)")
@@ -95,9 +102,12 @@ def findings(r):
                 p = os.path.join(r, f)
                 if os.path.isfile(p) and label not in CITATION.findall(read(p)):
                     out.append(f"{h['at']}: {f} does not cite [{label}] '{h['name']}'; put the label in a comment at the test that checks it (R48)")
-    if not seen:
+    changes = {rel: headings(r, rel) for rel in spec_files(r, "changes")}
+    for rel, items in changes.items():
+        out += unlabelled(rel, items)
+    known = set(seen) | {h["label"] for items in changes.values() for h in items if h["label"]}
+    if not known:
         return out
-    known = set(seen) | {h["label"] for rel in spec_files(r, "changes") for h in headings(r, rel) if h["label"]}
     prefixes = {prefix(label) for label in known}
     for f in code_files(r):
         for n, line in enumerate(read(os.path.join(r, f)).split("\n"), 1):

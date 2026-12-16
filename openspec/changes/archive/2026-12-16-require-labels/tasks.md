@@ -1,0 +1,3 @@
+- [x] Change `bin/check_test_links.py` and its tests, each citing its label
+- [x] Change R48, the check's line and the README's table
+- [x] Change `template/openspec/README.md` and `template/openspec/config.yaml`
