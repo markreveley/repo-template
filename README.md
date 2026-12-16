@@ -26,6 +26,7 @@ md/                 the repo's documents, in six folders that always exist (md/R
 bin/                scripts, when the repo has any
 _scheduled/         definitions of the repo's scheduled tasks, one file each, when the repo has any
 evals/              evals of the code or of its subject matter, when the repo has any
+openspec/           what the software does (specs/) and each planned change to it (changes/), when the repo's product is software
 ```
 
 Everything else at the root is code or data: source folders, a `dag/`, a `tests/`, a build config.
@@ -38,7 +39,7 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 
 - **R1.** `README.md`, `AGENTS.md`, `CLAUDE.md`, `state.md` and `next.md` exist at the root.
 - **R2.** `LICENSE` (or `LICENSE.md`), `CHANGELOG.md` and `LOCAL.md` may also sit at the root. `LOCAL.md` is git-ignored.
-- **R3.** No other document sits at the root. A governing document goes in `md/governance/`; any other document goes under `md/`.
+- **R3.** No other document sits at the root. A governing document goes in `md/governance/`, a spec or a change to the software in `openspec/` (R42), and any other document under `md/`.
 - **R4.** `CLAUDE.md` imports `AGENTS.md` and adds nothing. `AGENTS.md` holds how to work in the repo: what to read first, where things are, committing and testing, and the repo's own working rules. Numbered rules about what the repo holds go in `POLICY.md`, formats in `SCHEMA.md` and methods in `PROCEDURE.md` (R10); `AGENTS.md` points to them. Every agent and every person reads one short file first, and the rest only when their work needs it.
 - **R32.** `AGENTS.md` holds only the rules in force, each with its reason where it isn't obvious. It keeps no state (`state.md` has that), no next steps (`next.md`) and no history: no dates, no "decided by" lines, no retired rules. When and why a rule changed is in git: the commit that changed it says why and links the thread.
 
@@ -79,7 +80,7 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 - **R30.** `next.md` holds only the ordered list of next steps, each saying whose it is: `(operator)`, `(agent)` or `(agent, blocked on operator)`. `state.md` holds only what is true now and the environment facts a fresh agent needs. Both start from, and keep the form of, `template/next.md` and `template/state.md`. `next.md` is changed through `/update-next`, and is the only place the repo's next steps are written: the archive repo's repo manifest links the file and copies no step from it, because a copied step goes out of date as soon as the file changes. A step that rests on an analysis in the archive repo names it at most in words (R40).
 
 - **R40.** No tracked file in the repo links into its archive repo, whether the repo is public or private: links run one way, from the archive repo to the repo. A public repo with a private archive repo would otherwise name it in every link, and a repo's documents would break when the archive repo reorganises.
-- **R41.** The archive repo keeps the attribution the repo's files do not: for each of the repo's decisions and plans, and any other document that rests on an analysis, a link to it in the repo and the analysis, the thread and the ratified statements behind it. Where in the archive repo is the archive repo's own schema. The agent that writes a decision or plan here adds its entry there in the same piece of work. Links already in a repo's git history stay there; R40 applies to tracked files.
+- **R41.** The archive repo keeps the attribution the repo's files do not: for each of the repo's decisions, plans and changes (R44), and any other document that rests on an analysis, a link to it in the repo and the analysis, the thread and the ratified statements behind it. Where in the archive repo is the archive repo's own schema. The agent that writes a decision, plan or change here adds its entry there in the same piece of work. Links already in a repo's git history stay there; R40 applies to tracked files.
 
 ### Private names
 
@@ -96,6 +97,15 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 - **R37.** A repo that builds code keeps `ARCHITECTURE.md`, with its sections 1 to 4 written: what the thing is, its parts, its flow, and its boundaries and invariants. A repo builds code when its root, or a folder directly in it, holds a build file: `mix.exs`, `package.json`, `pyproject.toml`, `setup.py`, `Cargo.toml`, `go.mod`, a Lake file, `Gemfile`, `pom.xml`, `build.gradle` or `CMakeLists.txt`. Every such repo has parts to describe, so an agent opening any of them finds the same five sections in the same place. The sections are short and link to the repo's longer documents rather than repeat them, so the two do not drift apart.
 - **R38.** A repo may depart from a rule only by listing the departure in `AGENTS.md`, under `## Exceptions to repo-template`: one bullet each, opening with the rule (`- R3: ...`), then what the repo does instead and why. The check reads the names in backticks on the R3 bullets as documents allowed at the root; it does not check any other exception. A departure not listed there is a finding to fix.
 - **R39.** `AGENTS.md` names the repo's archive repo, on a line in its Working section: ``- Archive repo: `<owner>/<repo>`.``, with "(this repo)" when the repo is its own archive. A public repo whose archive repo is private writes ``- Archive repo: named in `LOCAL.md`.`` instead and names it there, on a line ``Archive repo: `<owner>/<repo>` `` (R23). repo-template names no archive repo: each client declares its own.
+
+### Specs and changes
+
+- **R42.** A repo whose product is software keeps what the software does, and each planned change to that, in `openspec/` at the root, in the layout [OpenSpec](https://github.com/Fission-AI/OpenSpec)'s command line reads: `openspec/specs/<capability>/spec.md` for what it does now, `openspec/changes/<name>/` for a change not yet finished, `openspec/changes/archive/` for the finished ones. It sits at the root because the tool looks for it there. One question decides what goes in it: does this change how the software behaves? Work that doesn't (research, a migration, a way of working) is a plan in `md/plans/`. A repo whose product is something else (documents, a record, skills, rules) has no `openspec/`. How to set it up, and the form of a spec and a change, are in `template/openspec/README.md`.
+- **R43.** A capability's spec is the only description of what that capability does. It opens with a Purpose that says why the capability exists; every requirement has at least one scenario; and every scenario has a line `- **Test:**` naming the file that checks it, or `none`, so what is untested can be listed. Every other document links to the spec and does not restate it: `md/docs/` says how to use and work on the software, `SCHEMA.md` gives its formats, and `ARCHITECTURE.md` says how it is built.
+- **R44.** Work that changes how the software behaves starts as a change: `proposal.md` says why, its `specs/` say what will be true, `design.md` gives the decisions and `tasks.md` the work. The proposal and the scenarios are written when the step enters `next.md`, the design and the tasks when the work starts. The change is archived in the same piece of work that finishes it, which moves its specs into `openspec/specs/`. Two things need no change: a fix that makes the software do what its spec already says, and a correction to a spec small enough to read in the commit. A change has no status line: whether it is open or finished is where its folder is. The archive is history; what is true now is only in `openspec/specs/`.
+- **R45.** A step in `next.md` that carries out a change is one line that names the change. The change says why, and its scenarios say what done means; a step that describes the work is a second copy that goes out of date. `next.md` gives the order, because OpenSpec keeps none between changes.
+- **R46.** A decision in a change's `design.md` that binds later work moves to `ARCHITECTURE.md` as soon as the operator accepts it, as a plan's does (R27). One that concerns that change alone stays in its `design.md` and is archived with it.
+- **R47.** A repo whose software was built before it had `openspec/` writes a capability's spec the first time a change touches that capability, as part of that change, and not all its specs at once. The spec is written from what the operator says the software must do and what its tests show, never from the code alone, because the code may be wrong. The text elsewhere that the spec replaces is deleted in the same piece of work. A plan already under way in `md/plans/` finishes there; one not started becomes a change when it is taken up, if it changes behavior.
 
 ### Scheduled tasks
 
@@ -115,7 +125,8 @@ A new repo:
 
 1. Create the repo, clone it, and run `/client-sync` with `--init` (or `bin/client_sync.py --init --archive=<owner>/<repo> <repo>`, naming its archive repo, R39). It copies `template/` into the repo without overwriting anything, writes a README in each `md/` folder that links to its rules here, and writes `md/docs/repo-template-sync.md`.
 2. Replace every `<placeholder>` in `README.md`, `AGENTS.md`, `state.md` and `next.md`.
-3. Run `/check-layout`.
+3. If the repo's product is software, set up `openspec/` as `template/openspec/README.md` says (R42).
+4. Run `/check-layout`.
 
 An existing repo: run `/client-sync` with `--migrate`, which also strips pinned blocks left from before 2026-11-24, deletes governing documents left holding only a title, and removes an `md/analysis/` folder that holds only its README (one that holds analyses is reported, for moving to the archive repo; R34). Then run `/check-layout`, move or write what it names, and repoint links (`grep -rn "](old/path"`).
 
@@ -151,6 +162,8 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 | `md/governance/` holds only `README.md` and the five governing documents | R11 |
 | A repo with a build file at its root or in a folder directly in it (`mix.exs`, `package.json`, `pyproject.toml` and the like) has `md/governance/ARCHITECTURE.md` | R37 |
 | `ARCHITECTURE.md` has sections `## 1.` to `## 5.` in order; in a repo with a build file, sections 1 to 4 hold text; each decision opens with its status line, `*<status> · YYYY-MM-DD*`, and none is marked superseded | R10, R35, R37 |
+| If the repo has `openspec/`, it holds `config.yaml`, `specs/` and `changes/` | R42 |
+| Each spec in `openspec/specs/` has a Purpose, and each of its scenarios a `- **Test:**` line naming files that exist, or `none` | R43 |
 | No pinned template block from before 2026-11-24 is left in `md/` | R7 |
 | No date or session id in `state.md`, `next.md` or `AGENTS.md`, except in a path or on a line marked `<!-- dated -->` | R20, R30, R32 |
 | `md/docs/repo-template-sync.md` has a `synced:` commit | R31 |
@@ -168,6 +181,8 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 - R10, R15 to R30, R36: the form of governing documents other than `ARCHITECTURE.md`, names, status lines, headers, open questions, what the handoff files hold, threads, private names, which decisions belong in `ARCHITECTURE.md`, scheduled tasks, pushing.
 - R37: whether `ARCHITECTURE.md`'s sections are short and true to the code.
 - R33: which tool was chosen, and what was measured.
+- R42: whether a repo without `openspec/` should have one, and OpenSpec's own form, which `openspec validate --all --strict` checks.
+- R43 to R47: whether a document restates a spec, whether a named test really checks its scenario, whether behavior changed without a change, what a step in `next.md` says, and where a change's decisions went.
 
 ## Layers
 

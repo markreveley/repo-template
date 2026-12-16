@@ -1,0 +1,11 @@
+schema: spec-driven
+
+context: |
+  How specs and changes are kept is in repo-template's rules R42 to R47 and this repo's AGENTS.md.
+  <What the software is, in a sentence; where its code is, and where its tests are.>
+
+rules:
+  specs:
+    - Open a new capability with a Purpose that says why the capability exists
+    - Give every scenario a "- **Test:**" line naming the file that checks it, or "none"
+    - Write what can be observed from outside the software, not how the code is arranged

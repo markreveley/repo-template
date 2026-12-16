@@ -24,6 +24,8 @@ there and how files are named, and a row in its `md/README.md` table (R8).
 
 Where a document goes when it could go in two places:
 
+- It says what the software does, or plans a change to how it behaves: not
+  here. It is a spec or a change in `openspec/` (repo-template R42).
 - It says what to do next: a plan. It says what was found (a comparison, a
   reading of a source, the result of an experiment, a research report): an
   analysis, which is not kept in the repo. It is written in the archive repo,

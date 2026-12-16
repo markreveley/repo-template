@@ -4,15 +4,16 @@ Rules for any agent and for people working on repo-template itself. repo-templat
 
 ## Read first
 
-1. `README.md`: the layout, the rules (R1 to R41) and the check. It is the contract every client repo follows.
+1. `README.md`: the layout, the rules (R1 to R47) and the check. It is the contract every client repo follows.
 2. `state.md` (what is true now) and `next.md` (what to do next, in order). Change `next.md` with `/update-next` (R30).
-3. `template/`: the files a new client repo starts from (`README.md`, `AGENTS.md`, `CLAUDE.md`, `state.md`, `next.md`, `.gitignore`), the rules for each `md/` folder (`template/md/<folder>/README.md`), the forms of the five governing documents, and the rules for `_scheduled/`. These are what client repos read and copy; repo-template's own files are at the root and in `md/`.
+3. `template/`: the files a new client repo starts from (`README.md`, `AGENTS.md`, `CLAUDE.md`, `state.md`, `next.md`, `.gitignore`), the rules for each `md/` folder (`template/md/<folder>/README.md`), the forms of the five governing documents, and the rules for `_scheduled/` and `openspec/`. These are what client repos read and copy; repo-template's own files are at the root and in `md/`.
 
 ## Where things are
 
 - `bin/check_layout.py`: the check. Each check is an entry in `CHECKS`, with its rule and its line in the README's table.
 - `bin/client_sync.py`: the sync record, `--init`, `--migrate`, and the report of what changed since a client repo's last sync.
 - `tests/test_tools.py`: tests of both, in throwaway repos. `python3 -m unittest discover tests`.
+- There is no `openspec/` here: repo-template's product is its rules, and the README is where they are stated (R42).
 - `md/`: repo-template's own documents: its plans and issues. The layout survey behind the rules is an analysis, so it is in the archive repo (R34).
 
 ## Working

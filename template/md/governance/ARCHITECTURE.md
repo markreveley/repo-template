@@ -19,7 +19,8 @@ alternatives considered and why they lost, including the method, the
 toolchain and the libraries it depends on; the milestones, if the
 architecture is being built in stages.
 
-**Does not:** how to use the thing (`../docs/`), the file formats
+**Does not:** what the software does (`openspec/specs/`, linked from here;
+repo-template R43), how to use the thing (`../docs/`), the file formats
 (`SCHEMA.md`), the rules of conduct (`POLICY.md`), the order of work
 (`../plans/`).
 
@@ -47,7 +48,8 @@ Sections and decisions are numbered so other documents cite them
 (`ARCHITECTURE §4`, `ARCHITECTURE D3`).
 
 - A plan's decision moves here under the next number as soon as the
-  operator accepts it, built or not, and the plan links to it.
+  operator accepts it, built or not, and the plan links to it. So does a
+  decision in an OpenSpec change that binds later work (repo-template R46).
 - The line under a decision's heading gives its status and the date of
   that status, and changes when the status does (repo-template R35).
 - The analysis and thread a decision came from, and the ratified statements

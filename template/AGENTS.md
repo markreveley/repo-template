@@ -11,7 +11,8 @@ Rules for any agent (Claude Code, Codex, Gemini and others) and for people. The 
 ## Where things are
 
 - `<code or data folders>`: <one line each>.
-- `md/`: every document about the repo. `md/README.md` lists the folders; each folder's README says what is in it here and links to repo-template's rules for it.
+- <If the repo's product is software:> `openspec/`: what the software does (`openspec/specs/<capability>/spec.md`) and each planned change to it (`openspec/changes/<name>/`), kept as repo-template R42 to R47 say. Read a capability's spec before changing what it does. Run `openspec validate --all --strict` before pushing a change there.
+- `md/`: every other document about the repo. `md/README.md` lists the folders; each folder's README says what is in it here and links to repo-template's rules for it.
 - `LOCAL.md` (git-ignored): names of private projects, local paths, and anything else that stays on one machine. This repo is <public|private>; <if public:> name no private project in any tracked file.
 
 ## Working
@@ -21,7 +22,7 @@ Rules for any agent (Claude Code, Codex, Gemini and others) and for people. The 
 - Tests: `<command>`. Run them before pushing.
 - Archive repo: <`owner/repo`, or named in `LOCAL.md` if this repo is public and its archive repo private> (repo-template R39). Threads are archived there with `/archive-thread`, not kept in this repo (repo-template R21).
 - An analysis (findings and recommendations) is written in the archive repo, not in this repo, and names the commit it read here (repo-template R34). Plans, issues, audits and test reports stay here.
-- No tracked file here links into the archive repo; it links here (repo-template R40). The analysis, thread and ratified statements behind a decision or plan are listed there, and the agent that writes the decision or plan adds its entry there (repo-template R41).
+- No tracked file here links into the archive repo; it links here (repo-template R40). The analysis, thread and ratified statements behind a decision, plan or change are listed there, and the agent that writes one adds its entry there (repo-template R41).
 
 ## This repo's own rules
 

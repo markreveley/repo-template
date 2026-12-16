@@ -7,6 +7,7 @@
 | path | holds |
 |---|---|
 | `<code or data folder>` | <one line> |
+| <if the repo's product is software:> [`openspec/`](openspec/) | what the software does, and each planned change to it |
 | [`md/`](md/README.md) | the repo's documents |
 | [`AGENTS.md`](AGENTS.md) | working rules for agents and people |
 | [`state.md`](state.md) | what is true now |

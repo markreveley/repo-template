@@ -9,8 +9,9 @@ updated: 2026-12-15
 
 ## Now
 
-- The rules are R1 to R41; R12, R13, R14, R18 and R22 are retired. The README's check table is the output of `bin/check_layout.py --list-checks`.
+- The rules are R1 to R47; R12, R13, R14, R18 and R22 are retired. The README's check table is the output of `bin/check_layout.py --list-checks`.
 - Starting files and folder rules live in `template/`; repo-template's own `README.md`, `AGENTS.md`, `state.md`, `next.md` and `md/` are at the root.
+- OpenSpec is the form for what a software repo does and its planned changes (R42 to R47; D5 in [`md/governance/ARCHITECTURE.md`](md/governance/ARCHITECTURE.md)). `template/openspec/` holds its rules and starting config, which `--init` does not copy. The check reads `openspec/` only where a repo has one.
 - `bin/check_layout.py` and `bin/client_sync.py` are the tools (Python, standard library only). The tests pass, and `bin/check_layout.py` passes on this repo.
 - The skills that run them, `/check-layout` and `/client-sync`, are kept outside this repo; `/start` runs `/check-layout` on every repo it opens.
 - repo-template names no client repo. Which clients are synced and when they were last checked is recorded in the archive repo's repo manifest, not here.

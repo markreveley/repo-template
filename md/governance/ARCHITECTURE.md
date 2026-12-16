@@ -8,8 +8,8 @@ repo-template is a contract and the tools that hold client repos to it: the rule
 
 ## 2. Parts
 
-- `README.md`: the layout and the numbered rules (R1 to R41), and the table of what the check enforces.
-- `template/`: the files a new client repo starts from, the rules for each `md/` folder, and the forms of the governing documents.
+- `README.md`: the layout and the numbered rules (R1 to R47), and the table of what the check enforces.
+- `template/`: the files a new client repo starts from, the rules for each `md/` folder, the forms of the governing documents, and the rules for `openspec/`.
 - `bin/check_layout.py`: the check, one entry in `CHECKS` per line of the README's table.
 - `bin/client_sync.py`: the sync record, `--init`, `--migrate`, and the report of what changed since a client repo's last sync.
 - `tests/test_tools.py`: tests of both tools, in throwaway repos.
@@ -43,3 +43,9 @@ For each client repo, the archive repo lists the repo's decisions (`D<n>`, title
 *accepted · 2026-12-01*
 
 Links already in a repo's git history stay there; R40 applies to tracked files from the date it was accepted. Rewriting history would break every clone and every commit link for no gain in what the repos say now. From the one-way-links plan, D4.
+
+### D5. Specs and changes are kept in OpenSpec
+
+*accepted · 2026-12-15*
+
+A client repo whose product is software keeps what it does, and each planned change to that, in OpenSpec's own layout at the root (R42 to R47). Before this, a description of behavior went in `md/docs/` and planned work in `md/plans/`, so nothing tied a behavior to the reason for it or to the test that checks it. OpenSpec was chosen because it keeps one living spec per capability beside the changes to it, which suits software that already exists, and works with any agent. GitHub Spec Kit is heavier, with a spec, a plan and tasks for each feature, Kiro needs its own editor, and BMAD prescribes a process of many roles. A format of our own would be a tool built where one exists (R33). Keeping the folder under `md/` was the other option for its place; the tool expects it at the root. repo-template adds only what OpenSpec leaves open: the `Test:` line, where decisions end up, the link to `next.md`, and how a repo that already has software takes it up.

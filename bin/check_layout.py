@@ -2,8 +2,8 @@
 """check_layout.py [repo] | --list-checks: report where a client repo departs from repo-template (README, "What the check enforces").
 
 Reads file and folder names, CLAUDE.md's import, the R3 exceptions and the archive repo named in AGENTS.md (or LOCAL.md), the folder READMEs' links,
-the sync record, the dates and session ids in state.md, next.md and AGENTS.md, the section headings and decision lines of ARCHITECTURE.md, and
-the links in tracked Markdown files; nothing else.
+the sync record, the dates and session ids in state.md, next.md and AGENTS.md, the section headings and decision lines of ARCHITECTURE.md,
+the links in tracked Markdown files, and the Purpose and Test lines of the specs in openspec/, when there is one; nothing else.
 Exit 0 prints "layout ok"; exit 1 means at least one finding; exit 2 means the directory does not exist.
 Standard library only; Python 3.9 or later.
 """
@@ -273,6 +273,51 @@ def architecture_form(r):
     return out
 
 
+OPENSPEC = "openspec"
+SCENARIO = re.compile(r"^#### Scenario:\s*(.*)$")
+TEST_LINE = re.compile(r"^- \*\*Test:\*\*\s*(.*)$")
+
+
+def openspec_layout(r):
+    if not os.path.isdir(os.path.join(r, OPENSPEC)):
+        return []
+    return [f"{OPENSPEC}/ has no {p} (set it up as template/openspec/README.md says; R42)"
+            for p in ("config.yaml", "specs", "changes") if not os.path.exists(os.path.join(r, OPENSPEC, p))]
+
+
+def spec_form(r):
+    """Each spec has a Purpose with text, and each scenario a Test line naming files that exist, or none (R43).
+    Reads openspec/specs/ only: a change still being written may not have its tests yet."""
+    specs = os.path.join(r, OPENSPEC, "specs")
+    if not os.path.isdir(specs):
+        return []
+    out = []
+    for cap in sorted(os.listdir(specs)):
+        rel = f"{OPENSPEC}/specs/{cap}/spec.md"
+        if not os.path.isfile(os.path.join(r, rel)):
+            continue
+        text = read(os.path.join(r, rel))
+        purpose = re.search(r"^## Purpose[ \t]*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+        if not purpose or not purpose.group(1).strip():
+            out.append(f"{rel}: no Purpose saying why the capability exists (R43)")
+        scenario = None  # (line number, name) of a scenario whose Test line has not been seen
+        for n, line in enumerate(text.split("\n") + ["#"], 1):
+            if scenario and re.match(r"^#{1,4}(\s|$)", line):
+                out.append(f"{rel}:{scenario[0]}: scenario '{scenario[1]}' has no '- **Test:**' line (name the file that checks it, or none; R43)")
+                scenario = None
+            m = SCENARIO.match(line)
+            if m:
+                scenario = (n, m.group(1).strip())
+            m = TEST_LINE.match(line)
+            if m:
+                scenario = None
+                files = [f.split(":")[0] for f in re.findall(r"`([^`]+)`", m.group(1))]
+                if not files and m.group(1).strip().rstrip(".") != "none":
+                    out.append(f"{rel}:{n}: the Test line names no file in backticks, and does not say none (R43)")
+                out += [f"{rel}:{n}: the Test line names {f}, which does not exist (R43)" for f in files if not os.path.exists(os.path.join(r, f))]
+    return out
+
+
 def sync_record(r):
     if not client_sync.synced_commit(r):
         return [f"no sync record: {client_sync.SYNC_FILE} with a 'synced: <commit>' line (run /client-sync --init; R31)"]
@@ -309,6 +354,8 @@ CHECKS = [
     ("`md/governance/` holds only `README.md` and the five governing documents", "R11", governance_only),
     ("A repo with a build file at its root or in a folder directly in it (`mix.exs`, `package.json`, `pyproject.toml` and the like) has `md/governance/ARCHITECTURE.md`", "R37", architecture_present),
     ("`ARCHITECTURE.md` has sections `## 1.` to `## 5.` in order; in a repo with a build file, sections 1 to 4 hold text; each decision opens with its status line, `*<status> · YYYY-MM-DD*`, and none is marked superseded", "R10, R35, R37", architecture_form),
+    ("If the repo has `openspec/`, it holds `config.yaml`, `specs/` and `changes/`", "R42", openspec_layout),
+    ("Each spec in `openspec/specs/` has a Purpose, and each of its scenarios a `- **Test:**` line naming files that exist, or `none`", "R43", spec_form),
     ("No pinned template block from before 2026-11-24 is left in `md/`", "R7", leftover_pins),
     ("No date or session id in `state.md`, `next.md` or `AGENTS.md`, except in a path or on a line marked `<!-- dated -->`", "R20, R30, R32", dated_lines),
     ("`md/docs/repo-template-sync.md` has a `synced:` commit", "R31", sync_record),

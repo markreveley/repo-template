@@ -232,6 +232,52 @@ class ClientRepo(unittest.TestCase):
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("Two parts.\n", ""))
         self.assertEqual(self.findings(), (0, []))
 
+    SPEC = ("# greeting Specification\n\n## Purpose\n\nPeople like to be greeted.\n\n## Requirements\n\n"
+            "### Requirement: Greeting\nThe app SHALL greet.\n\n"
+            "#### Scenario: Morning\n- **WHEN** it opens\n- **THEN** it greets\n- **Test:** `tests/greet.py`\n\n"
+            "#### Scenario: Night\n- **WHEN** it is late\n- **THEN** it whispers\n- **Test:** none\n")
+
+    def openspec_repo(self, spec):
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
+        write(self.root, "openspec/config.yaml", "schema: spec-driven\n")
+        write(self.root, "openspec/changes/archive/.gitkeep", "")
+        write(self.root, "openspec/specs/greeting/spec.md", spec)
+        write(self.root, "tests/greet.py", "")
+
+    def test_init_leaves_openspec_out(self):
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
+        self.assertFalse(os.path.exists(os.path.join(self.root, "openspec")))
+
+    def test_openspec_passes(self):
+        self.openspec_repo(self.SPEC)
+        self.assertEqual(self.findings(), (0, []))
+
+    def test_openspec_folder_incomplete(self):
+        self.openspec_repo(self.SPEC)
+        shutil.rmtree(os.path.join(self.root, "openspec/changes"))
+        found = self.findings()[1]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("openspec/ has no changes", found[0])
+
+    def test_spec_form(self):
+        for old, new, want in [
+            ("People like to be greeted.\n", "", "no Purpose"),
+            ("- **Test:** none\n", "", "scenario 'Night' has no"),
+            ("- **Test:** `tests/greet.py`\n", "", "scenario 'Morning' has no"),
+            ("`tests/greet.py`", "`tests/gone.py`", "names tests/gone.py, which does not exist"),
+            ("**Test:** none", "**Test:** by hand", "names no file in backticks"),
+        ]:
+            with self.subTest(want):
+                self.openspec_repo(self.SPEC.replace(old, new))
+                found = self.findings()[1]
+                self.assertEqual(len(found), 1, found)
+                self.assertIn(want, found[0])
+
+    def test_an_open_change_may_lack_tests(self):
+        self.openspec_repo(self.SPEC)
+        write(self.root, "openspec/changes/add-x/specs/greeting/spec.md", "## ADDED Requirements\n\n### Requirement: X\nIt SHALL x.\n\n#### Scenario: X\n- **WHEN** x\n- **THEN** x\n")
+        self.assertEqual(self.findings(), (0, []))
+
 
 class ThisRepo(unittest.TestCase):
     def test_repo_template_passes(self):

@@ -7,7 +7,8 @@ bridge from an analysis's recommendations to the steps in `next.md`.
 rests on, and the questions it waits on; the reference material a plan
 needs beside it.
 
-**Does not:** findings (those are the analysis behind the plan, in the
+**Does not:** a change to how the software behaves (a change in
+`openspec/changes/`, repo-template R44), findings (those are the analysis behind the plan, in the
 archive repo, which links the plan to it; repo-template R34, R41), a link
 into the archive repo (R40), finished
 work (delete the steps; git history holds them), the current next step
