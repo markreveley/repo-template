@@ -4,6 +4,7 @@
 Reads file and folder names, CLAUDE.md's import, the R3 exceptions and the archive repo named in AGENTS.md (or LOCAL.md), the folder READMEs' links,
 the sync record, the dates and session ids in state.md, next.md and AGENTS.md, the section headings and decision lines of ARCHITECTURE.md,
 the links in tracked Markdown files, and the Purpose and Test lines of the specs in openspec/, when there is one; nothing else.
+Where those specs carry ID labels, check_test_links.py also reads the repo's other files for the labels they cite.
 Exit 0 prints "layout ok"; exit 1 means at least one finding; exit 2 means the directory does not exist.
 Standard library only; Python 3.9 or later.
 """
@@ -13,6 +14,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import check_test_links  # noqa: E402
 import client_sync  # noqa: E402
 
 FOLDERS = client_sync.DEFAULT_FOLDERS
@@ -356,6 +358,7 @@ CHECKS = [
     ("`ARCHITECTURE.md` has sections `## 1.` to `## 5.` in order; in a repo with a build file, sections 1 to 4 hold text; each decision opens with its status line, `*<status> · YYYY-MM-DD*`, and none is marked superseded", "R10, R35, R37", architecture_form),
     ("If the repo has `openspec/`, it holds `config.yaml`, `specs/` and `changes/`", "R42", openspec_layout),
     ("Each spec in `openspec/specs/` has a Purpose, and each of its scenarios a `- **Test:**` line naming files that exist, or `none`", "R43", spec_form),
+    ("Where a spec's scenarios carry ID labels: each has one, no label is used twice, each is cited in the test files its `Test:` line names, and no file cites a label the specs do not have", "R48", check_test_links.findings),
     ("No pinned template block from before 2026-11-24 is left in `md/`", "R7", leftover_pins),
     ("No date or session id in `state.md`, `next.md` or `AGENTS.md`, except in a path or on a line marked `<!-- dated -->`", "R20, R30, R32", dated_lines),
     ("`md/docs/repo-template-sync.md` has a `synced:` commit", "R31", sync_record),

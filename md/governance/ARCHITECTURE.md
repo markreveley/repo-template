@@ -8,7 +8,7 @@ repo-template is a contract and the tools that hold client repos to it: the rule
 
 ## 2. Parts
 
-- `README.md`: the layout and the numbered rules (R1 to R47), and the table of what the check enforces.
+- `README.md`: the layout and the numbered rules (R1 to R48), and the table of what the check enforces.
 - `template/`: the files a new client repo starts from, the rules for each `md/` folder, the forms of the governing documents, and the rules for `openspec/`.
 - `bin/check_layout.py`: the check, one entry in `CHECKS` per line of the README's table.
 - `bin/client_sync.py`: the sync record, `--init`, `--migrate`, and the report of what changed since a client repo's last sync.

@@ -106,6 +106,7 @@ Each rule is one claim. Rules are numbered so the check and other documents cite
 - **R45.** A step in `next.md` that carries out a change is one line that names the change. The change says why, and its scenarios say what done means; a step that describes the work is a second copy that goes out of date. `next.md` gives the order, because OpenSpec keeps none between changes.
 - **R46.** A decision in a change's `design.md` that binds later work moves to `ARCHITECTURE.md` as soon as the operator accepts it, as a plan's does (R27). One that concerns that change alone stays in its `design.md` and is archived with it.
 - **R47.** A repo whose code was written before it had `openspec/` writes a capability's spec the first time a change touches that capability, as part of that change, and not all its specs at once. The spec is written from what the operator says the software must do and what its tests show, never from the code alone, because the code may be wrong. The text elsewhere that the spec replaces is deleted in the same piece of work. A plan already under way in `md/plans/` finishes there; one not started becomes a change when it is taken up, if it changes behavior.
+- **R48.** A scenario may carry an ID label, in square brackets at the start of its heading (`#### Scenario: [AUTH-3.1] Wrong password`), and the test that checks it then cites the label in a comment (`# [AUTH-3.1]`). The `Test:` line says which file holds the test; the label says which test in it, and keeps the link when the scenario is reworded. Labels are taken up one capability at a time: once one scenario in a spec has a label, all do. A label is used once in the repo and never given to another scenario. `bin/check_test_links.py` follows the links both ways, and the layout check runs it.
 
 ### Scheduled tasks
 
@@ -164,6 +165,7 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 | `ARCHITECTURE.md` has sections `## 1.` to `## 5.` in order; in a repo with a build file, sections 1 to 4 hold text; each decision opens with its status line, `*<status> · YYYY-MM-DD*`, and none is marked superseded | R10, R35, R37 |
 | If the repo has `openspec/`, it holds `config.yaml`, `specs/` and `changes/` | R42 |
 | Each spec in `openspec/specs/` has a Purpose, and each of its scenarios a `- **Test:**` line naming files that exist, or `none` | R43 |
+| Where a spec's scenarios carry ID labels: each has one, no label is used twice, each is cited in the test files its `Test:` line names, and no file cites a label the specs do not have | R48 |
 | No pinned template block from before 2026-11-24 is left in `md/` | R7 |
 | No date or session id in `state.md`, `next.md` or `AGENTS.md`, except in a path or on a line marked `<!-- dated -->` | R20, R30, R32 |
 | `md/docs/repo-template-sync.md` has a `synced:` commit | R31 |
@@ -182,7 +184,7 @@ Each line is one check, with the rule it enforces. The table is `bin/check_layou
 - R37: whether `ARCHITECTURE.md`'s sections are short and true to the code.
 - R33: which tool was chosen, and what was measured.
 - R42: whether a repo without `openspec/` should have one, and OpenSpec's own form, which `openspec validate --all --strict` checks.
-- R43 to R47: whether a document restates a spec, whether a named test really checks its scenario, whether behavior changed without a change, what a step in `next.md` says, and where a change's decisions went.
+- R43 to R48: whether a document restates a spec, whether a named test or one that cites a label really checks its scenario, whether a label was given to another scenario, whether behavior changed without a change, what a step in `next.md` says, and where a change's decisions went.
 
 ## Layers
 

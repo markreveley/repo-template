@@ -49,6 +49,13 @@ finished change's name, in UTC: set `TZ` for the local date.
 - **Test:** `<path from the root of the file that checks it>`, or none
 ```
 
+**ID labels** (repo-template R48) are optional, for a whole spec at a time. The
+heading becomes `#### Scenario: [AUTH-3.1] <name>`, under
+`### Requirement: [AUTH-3] <name>`, and the test that checks the scenario says
+`[AUTH-3.1]` in a comment. Pick a prefix no other spec in the repo uses.
+`/check-layout` then reports a scenario no test cites, and a citation of a
+scenario that is gone.
+
 `grep -rn "Test:\*\* none" openspec/specs` lists what nothing checks. A new or
 changed scenario gets its test in the same change.
 

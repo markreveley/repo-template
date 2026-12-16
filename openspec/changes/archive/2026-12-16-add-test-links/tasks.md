@@ -1,0 +1,4 @@
+- [x] Write `bin/check_test_links.py`
+- [x] Test every scenario, each test citing its label
+- [x] Run it from `bin/check_layout.py`, and update the README's check table
+- [x] State the rule (R48) in the README and the form in `template/openspec/README.md`
