@@ -186,6 +186,13 @@ class ClientRepo(unittest.TestCase):
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("## 3. Flow", "## Flow"))
         self.assertTrue(any("not '## 1.' to '## 5.'" in f for f in self.findings()[1]))
 
+    def test_superseded_decision_is_reported(self):
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
+        write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("*accepted · 2026-01-01*", "*superseded by D2 · 2026-01-01*"))
+        found = self.findings()[1]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("D1 is marked superseded; delete it", found[0])
+
     def test_old_status_line_is_reported(self):
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "md/governance/ARCHITECTURE.md",

@@ -38,7 +38,7 @@ architecture is being built in stages.
 ## 4. Boundaries and invariants
 ## 5. Decisions
 ### D1. <decision>
-*<proposed | accepted | built | superseded by Dn> · YYYY-MM-DD*
+*<proposed | accepted | built> · YYYY-MM-DD*
 
 <the choice, the alternatives, why>
 ```
@@ -55,6 +55,8 @@ Sections and decisions are numbered so other documents cite them
   links to it here; nothing here links to them (repo-template R40, R41).
   The ratified statements hold the operator's words; the decision here
   summarises them.
-- A decision that no longer holds is marked `superseded by Dn` and kept,
-  so a number is never reused. Read in order, the decisions are a dated
-  record of how the design was settled.
+- Only decisions in force are here. One that no longer holds is deleted,
+  and one that holds in part is cut to that part; the decision that takes
+  its place does not name it. git has the old text (repo-template R35).
+- A deleted number is never used again: a new decision takes the number
+  after the highest ever used.

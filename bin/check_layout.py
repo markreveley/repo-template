@@ -223,7 +223,8 @@ NOT_SOURCE = {"md", "deps", "_build", "node_modules", "vendor", "target", "templ
 ARCHITECTURE = os.path.join("md", "governance", "ARCHITECTURE.md")
 SECTION = re.compile(r"^## (\d)\.\s", re.M)
 DECISION = re.compile(r"^### (D\d+)\.")
-STATUS_LINE = re.compile(r"^\*(proposed|accepted|built|superseded by D\d+) · \d{4}-\d{2}-\d{2}\*$")
+STATUS_LINE = re.compile(r"^\*(proposed|accepted|built) · \d{4}-\d{2}-\d{2}\*$")
+SUPERSEDED_LINE = re.compile(r"^\*superseded\b")
 OLD_STATUS_LINE = re.compile(r"^\*(proposed|accepted|built|superseded by D\d+) · \d{4}-\d{2}-\d{2} · analysis: ")
 
 
@@ -262,7 +263,9 @@ def architecture_form(r):
         if not m:
             continue
         nxt = next((l.strip() for l in lines[i + 1:] if l.strip()), "")
-        if OLD_STATUS_LINE.match(nxt):
+        if SUPERSEDED_LINE.match(nxt):
+            out.append(f"{ARCHITECTURE}: {m.group(1)} is marked superseded; delete it, since the file holds only the decisions in force and git has the rest (R35)")
+        elif OLD_STATUS_LINE.match(nxt):
             out.append(f"{ARCHITECTURE}: {m.group(1)}'s status line still carries analysis, thread and claims; cut it to "
                        f"'*<status> · YYYY-MM-DD*' once the archive repo lists them (R35, R41)")
         elif not STATUS_LINE.match(nxt):
@@ -305,7 +308,7 @@ CHECKS = [
     ("No `.md` file sits directly in `md/` except `md/README.md`", "R9", loose_md),
     ("`md/governance/` holds only `README.md` and the five governing documents", "R11", governance_only),
     ("A repo with a build file at its root or in a folder directly in it (`mix.exs`, `package.json`, `pyproject.toml` and the like) has `md/governance/ARCHITECTURE.md`", "R37", architecture_present),
-    ("`ARCHITECTURE.md` has sections `## 1.` to `## 5.` in order; in a repo with a build file, sections 1 to 4 hold text; each decision opens with its status line, `*<status> · YYYY-MM-DD*`", "R10, R35, R37", architecture_form),
+    ("`ARCHITECTURE.md` has sections `## 1.` to `## 5.` in order; in a repo with a build file, sections 1 to 4 hold text; each decision opens with its status line, `*<status> · YYYY-MM-DD*`, and none is marked superseded", "R10, R35, R37", architecture_form),
     ("No pinned template block from before 2026-11-24 is left in `md/`", "R7", leftover_pins),
     ("No date or session id in `state.md`, `next.md` or `AGENTS.md`, except in a path or on a line marked `<!-- dated -->`", "R20, R30, R32", dated_lines),
     ("`md/docs/repo-template-sync.md` has a `synced:` commit", "R31", sync_record),
