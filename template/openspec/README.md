@@ -1,8 +1,9 @@
 # openspec/
 
 What the software does, and each planned change to it, in
-[OpenSpec](https://github.com/Fission-AI/OpenSpec)'s layout. Only a repo whose
-product is software has this folder (repo-template R42). This file is the rules
+[OpenSpec](https://github.com/Fission-AI/OpenSpec)'s layout. Any repo with
+code it runs has this folder, from its first script on, and it covers only
+that code (repo-template R42). This file is the rules
 for it; it is not copied into the repo.
 
 **Belongs here:** what the software does now, one spec per capability; a change

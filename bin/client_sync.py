@@ -98,7 +98,7 @@ def init(root, say):
             if parts[0] == "_scheduled":
                 continue  # optional folder; its rules stay in repo-template (R28)
             if parts[0] == "openspec":
-                continue  # only a repo whose product is software has it, and OpenSpec's own init creates it (R42)
+                continue  # only a repo with code it runs has it, and OpenSpec's own init creates it (R42)
             dest = os.path.join(root, rel)
             if not os.path.exists(dest):
                 os.makedirs(os.path.dirname(dest), exist_ok=True)
