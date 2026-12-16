@@ -6,11 +6,11 @@ A client repo's tracked files link into its archive repo today: each `ARCHITECTU
 
 ## Decisions
 
-The operator accepted all four; they are [`ARCHITECTURE.md`](../../governance/ARCHITECTURE.md) D1 to D4 (R27).
+The operator accepted all four and has since dropped D3; the other three are in [`ARCHITECTURE.md`](../../governance/ARCHITECTURE.md) under the same numbers (R27).
 
 - **D1. Links run one way.** ARCHITECTURE D1; rule R40.
 - **D2. The archive repo keeps the attribution.** ARCHITECTURE D2; rule R41.
-- **D3. An operator question's analysis is linked from the archive's repo manifest.** ARCHITECTURE D3; rule R30.
+- **D3. An operator question's analysis is linked from the archive's repo manifest.** *Dropped by the operator, 2026-12-15:* the manifest links each repo's `next.md` and copies no step, so it has no cell for the link (rule R30).
 - **D4. History is not rewritten.** ARCHITECTURE D4; rule R41.
 
 With D1, R39's `LOCAL.md` option works as meant: a public repo names its archive nowhere, and a private repo names it in `AGENTS.md` as a name, not a link.

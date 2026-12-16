@@ -38,12 +38,6 @@ No tracked file in a client repo links into its archive repo; the archive repo l
 
 For each client repo, the archive repo lists the repo's decisions (`D<n>`, title, a link to the decision in the repo) and plans, each with the analysis, the thread and the ratified statements behind it (R41). Where in the archive repo is the archive repo's own schema, so repo-template does not fix a format another repo owns. From the one-way-links plan, D2.
 
-### D3. An operator question's analysis is linked from the archive's repo manifest
-
-*accepted · 2026-12-01*
-
-The question stays an `(operator)` step in the repo's `next.md`; `/update-next` links its analysis in the repo's Next cell in the archive repo's repo manifest (R30). The step names the analysis at most in words. From the one-way-links plan, D3.
-
 ### D4. History is not rewritten
 
 *accepted · 2026-12-01*
