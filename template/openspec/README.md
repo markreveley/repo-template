@@ -59,6 +59,12 @@ scenario that is gone.
 `grep -rn "Test:\*\* none" openspec/specs` lists what nothing checks. A new or
 changed scenario gets its test in the same change.
 
+**Other specs** (repo-template R49). A change often makes a scenario untrue in
+a spec it is not about: a fourth tab, and a scenario elsewhere that says three.
+Before finishing, search `openspec/specs/` for what the change added, renamed,
+counted or removed, and look up the scenario behind every test whose expected
+result had to be edited. Correct them in the same change.
+
 **A change,** `openspec/changes/<name>/`, started with
 `openspec new change <name>`:
 

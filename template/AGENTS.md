@@ -11,7 +11,7 @@ Rules for any agent (Claude Code, Codex, Gemini and others) and for people. The 
 ## Where things are
 
 - `<code or data folders>`: <one line each>.
-- <If the repo has code it runs:> `openspec/`: what the software does (`openspec/specs/<capability>/spec.md`) and each planned change to it (`openspec/changes/<name>/`), kept as repo-template R42 to R47 say. Read a capability's spec before changing what it does. Run `openspec validate --all --strict` before pushing a change there.
+- <If the repo has code it runs:> `openspec/`: what the software does (`openspec/specs/<capability>/spec.md`) and each planned change to it (`openspec/changes/<name>/`), kept as repo-template R42 to R49 say. Read a capability's spec before changing what it does. Work that changes behavior corrects every scenario it makes untrue, in any spec, in the same piece of work; a test's expected result is never edited without looking at its scenario (repo-template R49). Run `openspec validate --all --strict` before pushing a change there.
 - `md/`: every other document about the repo. `md/README.md` lists the folders; each folder's README says what is in it here and links to repo-template's rules for it.
 - `LOCAL.md` (git-ignored): names of private projects, local paths, and anything else that stays on one machine. This repo is <public|private>; <if public:> name no private project in any tracked file.
 
