@@ -319,10 +319,7 @@ class ClientRepo(unittest.TestCase):
 
 class ThisRepo(unittest.TestCase):
     def test_repo_template_passes(self):
-        # Until repo-template's own next.md is emptied and deleted, the check reports that file here, and nothing else.
-        left = [f for f in check_layout.NEXT_FILES if os.path.isfile(os.path.join(HERE, f))]
-        code, out = run(check_layout, HERE)
-        self.assertEqual((code, out.splitlines()[1:]), (1, ["1 finding(s)"]) if left else (0, []), out)
+        self.assertEqual(run(check_layout, HERE), (0, "layout ok\n"))
 
     def test_readme_table_matches_checks(self):
         # [LAY-13.3]

@@ -1,5 +1,9 @@
 # Rules that are unclear or contradict each other when an archive repo is made a client repo
 
+> Status: open · waits on the operator
+
+Item 2 is the one still open, and it waits on a ruling. The others are fixed.
+
 | checked | at commit | rechecked | reported |
 |---|---|---|---|
 | the README's rules and `template/`, read against an archive repo's rules file and root | `74b35bf` | not yet | here only |
@@ -18,6 +22,8 @@ Found while working out how to make the operator's archive repo a client repo. T
    - Expected: no history in `AGENTS.md` at all. The operator's reason: it adds to every agent's context for no gain.
    - Observed: the check finds dates and session ids, but not history written without a date ("before X was merged", "older days keep their form"). The archive repo's file also escaped the check entirely because it was named `agents.md`, which the check reports only as a loose document.
    - Status: open. The rule is clear; how much more a check can catch is the question.
+   - To rule on: how far the check should go to find history in `AGENTS.md`. Either leave it at dates and session ids, or have it also flag a list of phrases such as "before X was merged", which will sometimes flag a rule that is fine.
+   - Then: an agent does what was ruled, and closes this issue.
 
 3. **R21 and R34, read inside the archive repo.**
    - Where: R21 ("Threads are not kept in the client repo. `/archive-thread` writes each one to the private <archive> repo") and R34 (the same for analyses).
