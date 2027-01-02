@@ -10,6 +10,6 @@ The convention today, written nowhere:
 The operator agrees with the convention as stated. What is left to decide is where it is written:
 
 - as a rule in the README with a check, reaching every client repo through `/client-sync`; or
-- nowhere, until it can be ratified as a statement in socrates' record (socrates' plan `ratified-in-threads`).
+- nowhere, until it can be ratified as a statement in the operator's record.
 
 Done when you have said which; if it is a rule, when the README has it and the check covers it.
