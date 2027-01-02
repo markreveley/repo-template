@@ -39,9 +39,11 @@ class ClientRepo(unittest.TestCase):
 
     def test_init_gives_a_passing_repo(self):
         self.assertEqual(run(client_sync, "--init", "--archive=owner/archive", self.root)[0], 0)
-        code, found = self.findings()
-        self.assertEqual((code, found), (0, []))
-        for f in ("README.md", "AGENTS.md", "CLAUDE.md", "state.md", "next.md", ".gitignore", "md/plans/README.md"):
+        # [LAY-2.1] [LAY-13.1]
+        self.assertFalse(os.path.exists(os.path.join(self.root, "next.md")))
+        code, out = run(check_layout, self.root)
+        self.assertEqual((code, out), (0, "layout ok\n"))
+        for f in ("README.md", "AGENTS.md", "CLAUDE.md", "state.md", ".gitignore", "md/plans/README.md"):
             self.assertTrue(os.path.isfile(os.path.join(self.root, f)), f)
         self.assertFalse(os.path.exists(os.path.join(self.root, "md/governance/POLICY.md")))
 
@@ -52,12 +54,21 @@ class ClientRepo(unittest.TestCase):
             self.assertEqual(f.read(), "mine\n")
 
     def test_empty_dir(self):
-        code, found = self.findings()
+        # [LAY-1.1]
+        code, out = run(check_layout, self.root)
         self.assertEqual(code, 1)
-        self.assertIn("missing at root: next.md", found)
-        self.assertIn("no md/ folder", found)
+        self.assertEqual(out.splitlines()[:5], ["missing at root: README.md", "missing at root: AGENTS.md", "missing at root: CLAUDE.md",
+                                                "missing at root: state.md (start it from template/state.md)",
+                                                "AGENTS.md does not name the repo's archive repo: add \"- Archive repo: `<owner>/<repo>`.\" "
+                                                "to its Working section, or \"- Archive repo: named in `LOCAL.md`.\" in a public repo (R39)"])
+        self.assertIn("no md/ folder", out.splitlines())
+        self.assertFalse(any("next" in l for l in out.splitlines()), out)
+        # [LAY-13.2]
+        self.assertEqual(out.splitlines()[-1], f"{len(out.splitlines()) - 1} finding(s)")
+        self.assertEqual(run(check_layout, os.path.join(self.root, "gone"))[0], 2)
 
     def test_dated_lines(self):
+        # [LAY-11.1]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "state.md", "---\ntype: handoff\nupdated: 2026-11-25\n---\n\n# State\n\n"
               "- On 2026-11-25 the bridge was rebuilt.\n"
@@ -67,18 +78,31 @@ class ClientRepo(unittest.TestCase):
               "```\ngit log --since=2026-11-01\n```\n")
         code, found = self.findings()
         self.assertEqual(code, 1)
-        self.assertEqual([f.split(":")[1] for f in found], ["8", "9"])
+        self.assertEqual([f.split(":")[:2] for f in found], [["state.md", "8"], ["state.md", "9"]])
 
-    def test_old_handoff_pair(self):
+    NEXT = "---\ntype: handoff\nupdated: 2026-11-25\n---\n\n# Next\n\n1. **(operator)** Decide it. Asked on 2026-11-25.\n\n## State\n\n- y\n"
+
+    def test_next_file_left_is_one_finding(self):
+        # [LAY-2.2] The file holds a date and a State section, which earlier got findings of their own.
         run(client_sync, "--init", "--archive=owner/archive", self.root)
-        os.remove(os.path.join(self.root, "next.md"))
+        write(self.root, "next.md", self.NEXT)
+        self.assertEqual(self.findings(), (1, [
+            "next steps still kept at the root: next.md (move each step onto the matter it serves or into an issue in md/issues/, "
+            "drop the ones that are done, then delete the file; R30)"]))
+
+    def test_older_next_files_left_are_one_finding(self):
+        # [LAY-2.3]
+        run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "next-agents.md", "x")
         write(self.root, "next-operator.md", "x")
-        found = self.findings()[1]
-        self.assertEqual(len([f for f in found if "old handoff files" in f]), 1)
-        self.assertFalse(any(f.startswith("loose document") for f in found))
+        want = ("next steps still kept at the root: {} (move each step onto the matter it serves or into an issue in md/issues/, "
+                "drop the ones that are done, then delete the files; R30)")
+        self.assertEqual(self.findings(), (1, [want.format("next-agents.md, next-operator.md")]))
+        write(self.root, "next.md", self.NEXT)
+        self.assertEqual(self.findings(), (1, [want.format("next.md, next-agents.md, next-operator.md")]))
 
     def test_archive_repo_must_be_named(self):
+        # [LAY-5.1]
         run(client_sync, "--init", self.root)
         _, found = self.findings()
         self.assertTrue(any("R39" in f for f in found))
@@ -87,6 +111,7 @@ class ClientRepo(unittest.TestCase):
         self.assertFalse(any("R39" in f for f in found))
 
     def test_root_document_listed_as_exception(self):
+        # [LAY-3.1]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "MANIFEST.md", "x")
         write(self.root, "notes.md", "x")
@@ -99,12 +124,8 @@ class ClientRepo(unittest.TestCase):
         self.assertFalse(any("MANIFEST.md" in f for f in found))
         self.assertTrue(any("notes.md" in f for f in found))
 
-    def test_leftover_beside_next(self):
-        run(client_sync, "--init", "--archive=owner/archive", self.root)
-        write(self.root, "next-agents.md", "x")
-        self.assertEqual(self.findings()[1], ["leftover handoff file: next-agents.md (merge its steps into next.md and its state into state.md with /update-next, then delete it; R30)"])
-
     def test_state_still_in_agents(self):
+        # [LAY-1.2]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         os.remove(os.path.join(self.root, "state.md"))
         write(self.root, "AGENTS.md", "# x\n\n## State\n\n- y\n")
@@ -112,11 +133,13 @@ class ClientRepo(unittest.TestCase):
         self.assertTrue(any("move the State" in f and "AGENTS.md" in f for f in found), found)
 
     def test_readme_without_link(self):
+        # [LAY-7.2]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "md/plans/README.md", "# plans/\n")
         self.assertEqual(len([f for f in self.findings()[1] if "does not link" in f]), 1)
 
     def test_migrate_strips_pins_and_empty_governing_docs(self):
+        # [LAY-10.1]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         pin = "\n---\n\n<!-- pinned from repo-template md/plans/README.md @ abc1234; refresh -->\n## About this folder\ntext\n"
         write(self.root, "md/plans/README.md", "# plans/\n\nOurs.\n" + pin)
@@ -135,6 +158,7 @@ class ClientRepo(unittest.TestCase):
         self.assertEqual(self.findings(), (0, []))
 
     def test_analysis_folder_is_reported_then_removed(self):
+        # [LAY-7.1]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         self.assertFalse(os.path.exists(os.path.join(self.root, "md/analysis")))
         write(self.root, "md/analysis/README.md", "# analysis/\n")
@@ -149,6 +173,7 @@ class ClientRepo(unittest.TestCase):
         self.assertEqual(self.findings(), (0, []))
 
     def test_sync_report_and_mark(self):
+        # [LAY-12.1]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         self.assertEqual(run(client_sync, self.root)[0], 0)
         try:
@@ -170,6 +195,7 @@ class ClientRepo(unittest.TestCase):
             "*accepted · 2026-01-01*\n\nThe choice, the alternatives, why.\n")
 
     def test_code_repo_needs_architecture(self):
+        # [LAY-8.1]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "core/mix.exs", "")
         self.assertTrue(any("core/mix.exs" in f and "R37" in f for f in self.findings()[1]))
@@ -177,6 +203,7 @@ class ClientRepo(unittest.TestCase):
         self.assertEqual(self.findings(), (0, []))
 
     def test_architecture_form(self):
+        # [LAY-8.2]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "mix.exs", "")
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("Two parts.\n", ""))
@@ -187,6 +214,7 @@ class ClientRepo(unittest.TestCase):
         self.assertTrue(any("not '## 1.' to '## 5.'" in f for f in self.findings()[1]))
 
     def test_superseded_decision_is_reported(self):
+        # [LAY-8.3]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("*accepted · 2026-01-01*", "*superseded by D2 · 2026-01-01*"))
         found = self.findings()[1]
@@ -194,6 +222,7 @@ class ClientRepo(unittest.TestCase):
         self.assertIn("D1 is marked superseded; delete it", found[0])
 
     def test_old_status_line_is_reported(self):
+        # [LAY-8.4]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "md/governance/ARCHITECTURE.md",
               self.ARCH.replace("*accepted · 2026-01-01*", "*accepted · 2026-01-01 · analysis: none · thread: none · claims: none*"))
@@ -202,15 +231,16 @@ class ClientRepo(unittest.TestCase):
         self.assertIn("still carries analysis", found[0])
 
     def test_links_into_the_archive_repo(self):
+        # [LAY-6.1]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "md/plans/2026-01-01-x/x.md",
               "# x\n\n> Status: proposed · 2026-01-01 · from [a](https://github.com/owner/archive/blob/main/a.md)\n\n"
               "See [another repo](https://github.com/owner/archive-tools) and [the org](https://github.com/owner).\n")
-        write(self.root, "next.md", "# Next\n\n1. **(operator)** Read [it](https://GitHub.com/owner/archive#x).\n")
-        found = [f for f in self.findings()[1] if "R40" in f]
-        self.assertEqual([f.split(":")[0] + ":" + f.split(":")[1] for f in found], ["md/plans/2026-01-01-x/x.md:3", "next.md:3"])
+        write(self.root, "state.md", "# State\n\n- Read [it](https://GitHub.com/owner/archive#x).\n")
+        self.assertEqual([f.split(":")[0] + ":" + f.split(":")[1] for f in self.findings()[1]], ["md/plans/2026-01-01-x/x.md:3", "state.md:3"])
 
     def test_archive_named_in_local_md(self):
+        # [LAY-6.2]
         run(client_sync, "--init", "--archive=LOCAL.md", self.root)
         write(self.root, "md/docs/x.md", "# x\n\n[a](https://github.com/owner/private-archive/tree/main/a)\n")
         self.assertEqual(self.findings(), (0, []))
@@ -218,6 +248,7 @@ class ClientRepo(unittest.TestCase):
         self.assertEqual([f.split(":")[0] for f in self.findings()[1]], ["md/docs/x.md"])
 
     def test_own_archive_may_link_to_itself(self):
+        # [LAY-6.3]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         agents = os.path.join(self.root, "AGENTS.md")
         with open(agents) as f:
@@ -228,6 +259,7 @@ class ClientRepo(unittest.TestCase):
         self.assertEqual(self.findings(), (0, []))
 
     def test_docs_only_repo_may_leave_sections_empty(self):
+        # [LAY-8.5]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         write(self.root, "md/governance/ARCHITECTURE.md", self.ARCH.replace("Two parts.\n", ""))
         self.assertEqual(self.findings(), (0, []))
@@ -245,14 +277,18 @@ class ClientRepo(unittest.TestCase):
         write(self.root, "tests/greet.py", "# [GREET-1.1]\n")
 
     def test_init_leaves_openspec_out(self):
+        # [LAY-9.1]
         run(client_sync, "--init", "--archive=owner/archive", self.root)
         self.assertFalse(os.path.exists(os.path.join(self.root, "openspec")))
+        self.assertEqual(self.findings(), (0, []))
 
     def test_openspec_passes(self):
+        # [LAY-9.2]
         self.openspec_repo(self.SPEC)
         self.assertEqual(self.findings(), (0, []))
 
     def test_openspec_folder_incomplete(self):
+        # [LAY-9.3]
         self.openspec_repo(self.SPEC)
         shutil.rmtree(os.path.join(self.root, "openspec/changes"))
         found = self.findings()[1]
@@ -260,6 +296,7 @@ class ClientRepo(unittest.TestCase):
         self.assertIn("openspec/ has no changes", found[0])
 
     def test_spec_form(self):
+        # [LAY-9.4]
         for old, new, want in [
             ("People like to be greeted.\n", "", "no Purpose"),
             ("- **Test:** none\n", "", "Night' has no"),
@@ -274,6 +311,7 @@ class ClientRepo(unittest.TestCase):
                 self.assertIn(want, found[0])
 
     def test_an_open_change_may_lack_tests(self):
+        # [LAY-9.5]
         self.openspec_repo(self.SPEC)
         write(self.root, "openspec/changes/add-x/specs/greeting/spec.md", "## ADDED Requirements\n\n### Requirement: [GREET-2] X\nIt SHALL x.\n\n#### Scenario: [GREET-2.1] X\n- **WHEN** x\n- **THEN** x\n")
         self.assertEqual(self.findings(), (0, []))
@@ -281,9 +319,13 @@ class ClientRepo(unittest.TestCase):
 
 class ThisRepo(unittest.TestCase):
     def test_repo_template_passes(self):
-        self.assertEqual(run(check_layout, HERE)[0], 0)
+        # Until repo-template's own next.md is emptied and deleted, the check reports that file here, and nothing else.
+        left = [f for f in check_layout.NEXT_FILES if os.path.isfile(os.path.join(HERE, f))]
+        code, out = run(check_layout, HERE)
+        self.assertEqual((code, out.splitlines()[1:]), (1, ["1 finding(s)"]) if left else (0, []), out)
 
     def test_readme_table_matches_checks(self):
+        # [LAY-13.3]
         with open(os.path.join(HERE, "README.md")) as f:
             m = re.search(r"<!-- checks:start -->\n(.*?)\n<!-- checks:end -->", f.read(), re.S)
         self.assertIsNotNone(m)

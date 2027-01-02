@@ -11,6 +11,5 @@
 | [`md/`](md/README.md) | the repo's documents |
 | [`AGENTS.md`](AGENTS.md) | working rules for agents and people |
 | [`state.md`](state.md) | what is true now |
-| [`next.md`](next.md) | what to do next, in order |
 
 Laid out from [repo-template](https://github.com/markreveley/repo-template); last synced in [`md/docs/repo-template-sync.md`](md/docs/repo-template-sync.md).

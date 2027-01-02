@@ -5,8 +5,8 @@ Rules for any agent and for people working on repo-template itself. repo-templat
 ## Read first
 
 1. `README.md`: the layout, the rules (R1 to R49) and the check. It is the contract every client repo follows.
-2. `state.md` (what is true now) and `next.md` (what to do next, in order). Change `next.md` with `/update-next` (R30).
-3. `template/`: the files a new client repo starts from (`README.md`, `AGENTS.md`, `CLAUDE.md`, `state.md`, `next.md`, `.gitignore`), the rules for each `md/` folder (`template/md/<folder>/README.md`), the forms of the five governing documents, and the rules for `_scheduled/` and `openspec/`. These are what client repos read and copy; repo-template's own files are at the root and in `md/`.
+2. `state.md` (what is true now). What to work on comes from the operator's matters, which `/start` reads, and then from the open issues in `md/issues/`: the repo keeps no list of next steps (R30).
+3. `template/`: the files a new client repo starts from (`README.md`, `AGENTS.md`, `CLAUDE.md`, `state.md`, `.gitignore`), the rules for each `md/` folder (`template/md/<folder>/README.md`), the forms of the five governing documents, and the rules for `_scheduled/` and `openspec/`. These are what client repos read and copy; repo-template's own files are at the root and in `md/`.
 
 ## Where things are
 
@@ -14,7 +14,7 @@ Rules for any agent and for people working on repo-template itself. repo-templat
 - `bin/client_sync.py`: the sync record, `--init`, `--migrate`, and the report of what changed since a client repo's last sync.
 - `bin/check_test_links.py`: follows the ID labels between scenarios and tests (R48). `check_layout.py` runs it too.
 - `tests/`: tests of the tools, in throwaway repos. `python3 -m unittest discover tests`. A test of a scenario in `openspec/specs/` cites its ID label.
-- `openspec/`: what the tools in `bin/` do (`openspec/specs/<capability>/spec.md`) and each planned change to them, kept as R42 to R49 say. Only `test-links` has a spec so far; the layout check and the sync get theirs when a change next touches what they do (R47). Run `openspec validate --all --strict` before pushing a change there. The rules themselves are not code: the README is where they are stated.
+- `openspec/`: what the tools in `bin/` do (`openspec/specs/<capability>/spec.md`) and each planned change to them, kept as R42 to R49 say. `test-links` and `layout-check` have specs; the sync gets its own when a change next touches what it does (R47). Run `openspec validate --all --strict` before pushing a change there. The rules themselves are not code: the README is where they are stated.
 - `md/`: repo-template's own documents: its plans and issues. The layout survey behind the rules is an analysis, so it is in the archive repo (R34).
 
 ## Working

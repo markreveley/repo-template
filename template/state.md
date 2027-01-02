@@ -5,7 +5,7 @@ updated: <YYYY-MM-DD>
 
 # State
 
-> What is true now, and nothing else: no history (git has it) and no next steps (`next.md`). `/end` rewrites this file (repo-template R30).
+> What is true now, and nothing else: no history (git has it) and no next steps (repo-template R30). `/end` rewrites this file (repo-template R30).
 
 ## Now
 

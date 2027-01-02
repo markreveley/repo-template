@@ -1,0 +1,3 @@
+- [x] Change `bin/check_layout.py`: drop the check that asks for `next.md`, add the one finding for a file that is left, stop reading `next.md` for dates
+- [x] Change `tests/test_tools.py`, each test citing the label of the scenario it checks
+- [x] Remove `template/next.md`, and change the README's rules, its check table and the other files in `template/` that named the file

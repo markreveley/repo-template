@@ -2,7 +2,7 @@
 """check_layout.py [repo] | --list-checks: report where a client repo departs from repo-template (README, "What the check enforces").
 
 Reads file and folder names, CLAUDE.md's import, the R3 exceptions and the archive repo named in AGENTS.md (or LOCAL.md), the folder READMEs' links,
-the sync record, the dates and session ids in state.md, next.md and AGENTS.md, the section headings and decision lines of ARCHITECTURE.md,
+the sync record, the dates and session ids in state.md and AGENTS.md, the section headings and decision lines of ARCHITECTURE.md,
 the links in tracked Markdown files, and the Purpose and Test lines of the specs in openspec/, when there is one; nothing else.
 check_test_links.py also reads the repo's other files for the labels they cite.
 Exit 0 prints "layout ok"; exit 1 means at least one finding; exit 2 means the directory does not exist.
@@ -19,7 +19,8 @@ import client_sync  # noqa: E402
 
 FOLDERS = client_sync.DEFAULT_FOLDERS
 GOVERNING = client_sync.GOVERNING
-ROOT_ALLOWED = {"README.md", "AGENTS.md", "CLAUDE.md", "state.md", "next.md", "LOCAL.md", "LICENSE.md", "CHANGELOG.md"}
+ROOT_ALLOWED = {"README.md", "AGENTS.md", "CLAUDE.md", "state.md", "LOCAL.md", "LICENSE.md", "CHANGELOG.md"}
+NEXT_FILES = ("next.md", "next-agents.md", "next-operator.md")  # where a repo kept its next steps before R30 moved them out of it
 
 
 def read(p):
@@ -43,13 +44,13 @@ def state_file(r):
     return ["missing at root: state.md (start it from template/state.md)"]
 
 
-def next_file(r):
-    old = [f for f in ("next-agents.md", "next-operator.md") if os.path.isfile(os.path.join(r, f))]
-    if os.path.isfile(os.path.join(r, "next.md")):
-        return [f"leftover handoff file: {f} (merge its steps into next.md and its state into state.md with /update-next, then delete it; R30)" for f in old]
-    if old:
-        return [f"old handoff files at root: {', '.join(old)}, and no next.md (merge them with /update-next; R1, R30)"]
-    return ["missing at root: next.md"]
+def no_next_file(r):
+    """One finding for the repo, however many of the files are left and whatever they hold."""
+    left = [f for f in NEXT_FILES if os.path.isfile(os.path.join(r, f))]
+    if not left:
+        return []
+    return [f"next steps still kept at the root: {', '.join(left)} (move each step onto the matter it serves or into an issue in md/issues/, "
+            f"drop the ones that are done, then delete the file{'s' if len(left) > 1 else ''}; R30)"]
 
 
 EXCEPTIONS = re.compile(r"^## Exceptions to repo-template\s*$(.*?)(?=^## |\Z)", re.M | re.S)
@@ -121,7 +122,7 @@ def no_archive_links(r):
 
 
 def loose_root(r):
-    allowed = ROOT_ALLOWED | {"next-agents.md", "next-operator.md"} | exceptions(r, "R3")
+    allowed = ROOT_ALLOWED | set(NEXT_FILES) | exceptions(r, "R3")  # a next-step file is no_next_file's finding, not a second one here
     return [f"loose document at root: {f} (a governing document goes in md/governance/, anything else under md/; "
             f"or list it in AGENTS.md as an exception to R3, R38)"
             for f in sorted(os.listdir(r)) if f.endswith(".md") and f not in allowed and os.path.isfile(os.path.join(r, f))]
@@ -199,7 +200,7 @@ DATED_OK = "<!-- dated -->"
 
 def dated_lines(r):
     out = []
-    for f in ("state.md", "next.md", "AGENTS.md"):
+    for f in ("state.md", "AGENTS.md"):
         lines = read(os.path.join(r, f)).split("\n")
         front = lines[0] == "---"
         fence = False
@@ -343,7 +344,7 @@ def sync_current(r):
 CHECKS = [
     ("`README.md`, `AGENTS.md` and `CLAUDE.md` exist at the root", "R1", root_files),
     ("`state.md` exists at the root; a repo still keeping State in `AGENTS.md` or `next.md` is told to move it", "R1, R30", state_file),
-    ("`next.md` exists at the root; `next-agents.md` and `next-operator.md` are reported for merging", "R1, R30", next_file),
+    ("No `next.md`, `next-agents.md` or `next-operator.md` is at the root; what is left of them is one finding, which says where the steps go", "R30", no_next_file),
     ("No other `.md` file sits at the root, except `LOCAL.md`, `LICENSE.md`, `CHANGELOG.md` and those `AGENTS.md` lists as exceptions to R3", "R3, R38", loose_root),
     ("`CLAUDE.md` has a line starting `@AGENTS.md`", "R4", claude_import),
     ("`AGENTS.md` names the repo's archive repo, or says it is named in `LOCAL.md`", "R39", archive_named),
@@ -360,7 +361,7 @@ CHECKS = [
     ("Each spec in `openspec/specs/` has a Purpose, and each of its scenarios a `- **Test:**` line naming files that exist, or `none`", "R43", spec_form),
     ("Each scenario in `openspec/specs/` and in an open change has an ID label; in `openspec/specs/` no label is used twice and each is cited in the test files its `Test:` line names, and no file cites a label the specs do not have", "R48", check_test_links.findings),
     ("No pinned template block from before 2026-11-24 is left in `md/`", "R7", leftover_pins),
-    ("No date or session id in `state.md`, `next.md` or `AGENTS.md`, except in a path or on a line marked `<!-- dated -->`", "R20, R30, R32", dated_lines),
+    ("No date or session id in `state.md` or `AGENTS.md`, except in a path or on a line marked `<!-- dated -->`", "R20, R30, R32", dated_lines),
     ("`md/docs/repo-template-sync.md` has a `synced:` commit", "R31", sync_record),
     ("No change to `template/` or `README.md` here since that commit (skipped for repo-template itself)", "R31", sync_current),
 ]

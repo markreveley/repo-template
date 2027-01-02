@@ -5,7 +5,7 @@ Rules for any agent (Claude Code, Codex, Gemini and others) and for people. The 
 ## Read first
 
 1. `README.md`: what the repo is and the table of what is where.
-2. `state.md` (what is true now) and `next.md` (what to do next, in order): where the last thread stopped. `/start` reads them; `/end` rewrites them. What to work on comes from `next.md`, not from reading other documents. Change `next.md` with `/update-next` (repo-template R30).
+2. `state.md` (what is true now): where the last thread stopped. `/start` reads it; `/end` rewrites it. What to work on comes from the operator's matters, which `/start` reads, and then from the open issues in `md/issues/`, not from reading other documents. The repo keeps no list of next steps (repo-template R30).
 3. The governing documents in `md/governance/`, if the repo has any: `ARCHITECTURE.md` before changing how the parts fit or choosing a method, tool or library, `POLICY.md` before any change (its rules are numbered so you can cite them), `SCHEMA.md` before writing data the repo holds, `PROCEDURE.md` before running one of its methods.
 
 ## Where things are

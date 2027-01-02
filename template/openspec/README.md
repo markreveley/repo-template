@@ -12,7 +12,7 @@ to that, from the proposal until it is archived.
 **Does not:** how to use or work on the software (`md/docs/`), a data format
 (`md/governance/SCHEMA.md`), how it is built (`md/governance/ARCHITECTURE.md`),
 work that leaves its behavior as it is (`md/plans/`), the order of the work
-(`next.md`).
+(the steps of a matter; repo-template R45).
 
 **Setting it up:**
 

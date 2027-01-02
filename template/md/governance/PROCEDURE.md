@@ -14,7 +14,8 @@ sent back; the tools that run the steps.
 
 **Does not:** the rules the procedure satisfies (`POLICY.md`, cited by
 number); the results of running it (`../tested/`, an analysis in the archive repo, or the
-pilot's own folder); the next thing to do (`next.md`).
+pilot's own folder); the next thing to do (a step on a matter, or an issue;
+repo-template R30).
 
 **Form.**
 
