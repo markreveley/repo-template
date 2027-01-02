@@ -11,7 +11,7 @@ Waits on the operator:
 
 Waits on an agent:
 
-- [2027-01-01-one-way-links-client-repos.md](2027-01-01-one-way-links-client-repos.md): take the links into the archive repo out of two client repos, and set the plan done.
+- [2027-01-01-one-way-links-client-repos.md](2027-01-01-one-way-links-client-repos.md): set the plan done, once two client repos have closed their own issues on it.
 - [2027-01-01-one-standard-small-fixes.md](2027-01-01-one-standard-small-fixes.md): the fixes S1 to S4 of the one-standard plan.
 
 Rules for this folder (what belongs here, naming, form): [template/md/issues/README.md](../../template/md/issues/README.md).
